@@ -1,8 +1,181 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+    <div class="home-hero-content">
+        <div class="hero-eyebrow">
+            <span>🐾</span> Dostlarınız için sevgi dolu bakım
+        </div>
+
+        <h1>
+            Minik dostlarınızın sağlığı,
+            <span>bizim önceliğimiz.</span>
+        </h1>
+
+        <p>
+            VetCare ile veteriner randevularınızı kolayca oluşturun,
+            sevimli dostlarınızın sağlık süreçlerini tek bir yerden yönetin.
+        </p>
+
+        <div class="hero-actions">
+            <a asp-area="Identity"
+               asp-page="/Account/Register"
+               class="btn btn-primary btn-lg">
+                Hemen Randevu Oluştur →
+            </a>
+
+            <a href="#services" class="btn btn-outline-primary btn-lg">
+                Hizmetlerimizi Keşfet
+            </a>
+        </div>
+
+        <div class="hero-note">
+            <span class="hero-check">✓</span>
+            Dostlarınız için kolay ve düzenli bir takip deneyimi.
+        </div>
+    </div>
+
+    <div class="home-hero-visual">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+
+        <div class="hero-pet-card">
+            <div class="pet-illustration">🐶</div>
+            <div class="pet-card-caption">
+                <span>Minik dostlarımız</span>
+                <strong>Her zaman önceliğimiz 💚</strong>
+            </div>
+            <div class="pet-card-paw">🐾</div>
+        </div>
+
+        <div class="floating-chip chip-top">
+            💚 Sevgiyle bakım
+        </div>
+
+        <div class="floating-chip chip-bottom">
+            🐱 Sağlıklı dostlar
+        </div>
+    </div>
+</section>
+
+<section class="trust-strip">
+    <div class="trust-item">
+        <span class="trust-icon">📅</span>
+        <div>
+            <strong>Online Randevu</strong>
+            <span>Kolay randevu oluşturma</span>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <span class="trust-icon">🐾</span>
+        <div>
+            <strong>Pet Takibi</strong>
+            <span>Dostlarınız için kayıt sistemi</span>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <span class="trust-icon">💚</span>
+        <div>
+            <strong>Kolay Yönetim</strong>
+            <span>Tek noktadan kontrol</span>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="services">
+    <div class="section-heading">
+        <span class="section-eyebrow">VETCARE HİZMETLERİ</span>
+        <h2>Dostlarınız için neler yapıyoruz?</h2>
+        <p>
+            Evcil hayvanlarınızın ihtiyaçlarına yönelik
+            temel veterinerlik hizmetlerini keşfedin.
+        </p>
+    </div>
+
+    <div class="services-grid">
+        <div class="service-card">
+            <div class="service-icon">🩺</div>
+            <h3>Genel Muayene</h3>
+            <p>
+                Dostunuzun sağlık durumunun değerlendirilmesi
+                ve genel kontrol süreçleri.
+            </p>
+            <a asp-area="Identity" asp-page="/Account/Register">
+                Randevu oluştur →
+            </a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">💉</div>
+            <h3>Aşı Takibi</h3>
+            <p>
+                Aşı süreçlerinin düzenli şekilde takip edilmesine
+                yardımcı olan hizmetler.
+            </p>
+            <a asp-area="Identity" asp-page="/Account/Register">
+                Randevu oluştur →
+            </a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🐕</div>
+            <h3>Bakım ve Danışmanlık</h3>
+            <p>
+                Evcil dostlarınızın günlük bakım ve sağlık
+                ihtiyaçları hakkında destek.
+            </p>
+            <a asp-area="Identity" asp-page="/Account/Register">
+                Randevu oluştur →
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="about-section">
+    <div class="about-visual">
+        <div class="about-paw">🐾</div>
+        <span>VETCARE</span>
+        <strong>Sağlıklı patiler,<br />mutlu yarınlar.</strong>
+    </div>
+
+    <div class="about-content">
+        <span class="section-eyebrow">BİZ KİMİZ?</span>
+        <h2>Çünkü onlar sadece bir evcil hayvan değil, ailemizin bir parçası.</h2>
+
+        <p>
+            VetCare, veteriner kliniklerinin randevu ve hasta
+            yönetim süreçlerini kolaylaştırmak için tasarlanmış
+            dijital bir platformdur.
+        </p>
+
+        <div class="about-points">
+            <div><span>✓</span> Kolay online randevu işlemleri</div>
+            <div><span>✓</span> Evcil hayvan bilgilerini yönetme</div>
+            <div><span>✓</span> Düzenli ve erişilebilir kayıtlar</div>
+        </div>
+
+        <a asp-area="Identity"
+           asp-page="/Account/Register"
+           class="btn btn-primary">
+            VetCare'e Katıl →
+        </a>
+    </div>
+</section>
+
+<section class="home-cta">
+    <div>
+        <span>🐾 VETCARE İLE TANİŞIN</span>
+        <h2>Minik dostunuz için ilk adımı bugün atın.</h2>
+        <p>Hesabınızı oluşturun ve randevu sürecinizi başlatın.</p>
+    </div>
+
+    <a asp-area="Identity"
+       asp-page="/Account/Register"
+       class="btn btn-light btn-lg">
+        Ücretsiz Kayıt Ol →
+    </a>
+</section>

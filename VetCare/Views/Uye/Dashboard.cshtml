@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Üye Paneli";
+    ViewData["Intro"] = "Minik dostlarınız için kişisel takip alanınız.";
+    var cards = new PanelCard[]
+    {
+        new("🐾", "Hayvanlarım", "Dostlarınızın profil bilgilerini yönetme."),
+        new("📅", "Randevularım", "Uygun saat seçme ve randevu durumunu izleme."),
+        new("💉", "Aşı takibi", "Aşı geçmişini ve sonraki doz tarihlerini görüntüleme.")
+    };
+}
+<partial name="_Dashboard" model="cards" />

@@ -6,6 +6,13 @@ namespace VetCare.Controllers;
 
 public class HomeController : Controller
 {
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public IActionResult Panel()
+    {
+        var controller = PanelRoutes.ControllerFor(User);
+        return controller == null ? RedirectToAction(nameof(Index)) : RedirectToAction("Dashboard", controller);
+    }
+
     public IActionResult Index()
     {
         return View();

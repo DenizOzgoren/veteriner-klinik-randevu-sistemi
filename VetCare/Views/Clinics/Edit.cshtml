@@ -1,0 +1,11 @@
+@model Clinic
+@{ ViewData["Title"] = Model.Id == 0 ? "Yeni klinik" : "Kliniği düzenle"; }
+<header><h1>@ViewData["Title"]</h1></header>
+<form class="editor" method="post" asp-action="Edit" asp-route-id="@Model.Id">
+    <label>Klinik adı<input asp-for="Name" required maxlength="100" /></label>
+    <label>Telefon<input asp-for="Phone" required maxlength="20" /></label>
+    <label class="wide">Adres<textarea asp-for="Address" required maxlength="300"></textarea></label>
+    <label class="wide">E-posta (isteğe bağlı)<input asp-for="Email" maxlength="150" /></label>
+    <label class="wide">Açıklama<textarea asp-for="Description" maxlength="1000"></textarea></label>
+    <footer><button>Kaydet</button><a asp-action="Index">Vazgeç</a></footer>
+</form>

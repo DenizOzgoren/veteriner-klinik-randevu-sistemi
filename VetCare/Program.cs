@@ -28,9 +28,13 @@ using (var scope = app.Services.CreateScope())
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
-            await roleManager.CreateAsync(new IdentityRole(role));
+            var result = await roleManager.CreateAsync(new IdentityRole(role));
+            if (!result.Succeeded)
+                throw new InvalidOperationException($"Rol oluşturulamadı: {role}");
         }
     }
+
+    await AdminInitializer.CreateAsync(scope.ServiceProvider, app.Logger);
 }
 
 // Configure the HTTP request pipeline.

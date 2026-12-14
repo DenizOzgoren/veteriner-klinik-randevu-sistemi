@@ -1,0 +1,44 @@
+@{
+    Layout = "_Layout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/management.css" asp-append-version="true" />
+}
+<section class="manage">
+    <nav aria-label="Yönetim">
+        @foreach (var item in new[] { ("Admin", "Genel bakış"), ("Clinics", "Klinikler"), ("Services", "Hizmetler"), ("Veterinarians", "Hekimler") })
+        {
+            <a asp-controller="@item.Item1" asp-action="@(item.Item1 == "Admin" ? "Dashboard" : "Index")"
+               class="@(ViewContext.RouteData.Values["controller"]?.ToString() == item.Item1 ? "current" : "")">@item.Item2</a>
+        }
+    </nav>
+    @if (TempData["Success"] is string ok) { <div role="status" class="alert alert-success">@ok</div> }
+    @if (TempData["Error"] is string error) { <div role="alert" class="alert alert-danger">@error</div> }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    @if (ViewData.ModelState.Any(pair => pair.Key.Length > 0 && pair.Value?.Errors.Count > 0))
+    {
+        <div class="alert alert-danger" role="alert">
+            Lütfen işaretli alanları kontrol edin.
+            @foreach (var pair in ViewData.ModelState.Where(p => p.Key.Length > 0 && p.Value?.Errors.Count > 0))
+            {
+                var message = pair.Key switch
+                {
+                    "ClinicId" => "Listeden bir klinik seçin.",
+                    "DurationMinutes" => "Süre 1–480 dakika arasında bir tam sayı olmalı.",
+                    "Phone" => "Geçerli bir telefon numarası girin.",
+                    "Email" => "Geçerli bir e-posta adresi girin.",
+                    "ConfirmPassword" => "Parolalar eşleşmiyor.",
+                    "Name" or "FullName" => "Ad alanı zorunludur ve en fazla 100 karakter olabilir.",
+                    "Address" => "Adres zorunludur ve en fazla 300 karakter olabilir.",
+                    "Specialties" => "Uzmanlık alanı zorunludur ve en fazla 250 karakter olabilir.",
+                    _ => "Giriş biçimini ve karakter sınırını kontrol edin."
+                };
+                <div>@message</div>
+            }
+        </div>
+    }
+    @RenderBody()
+</section>
+@section Scripts {
+    <script src="~/js/management.js" asp-append-version="true"></script>
+}

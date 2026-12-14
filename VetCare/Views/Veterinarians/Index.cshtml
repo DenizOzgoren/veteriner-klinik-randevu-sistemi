@@ -1,0 +1,15 @@
+@model List<Veterinarian>
+@{ ViewData["Title"] = "Hekimler"; }
+<header><h1>Hekimler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Hekim ekle</a></header>
+<partial name="_RecordFilters" model="@("Ad veya uzmanlık ara")" />
+@if (!Model.Any()) { <p class="empty">Hekim bulunamadı. Yeni hekim için önce bir klinik kaydedin.</p> }
+<div class="records">
+@foreach (var v in Model)
+{
+    <article>
+        <h2>@v.FullName <small class="@(v.IsActive ? "" : "inactive")">@(v.IsActive ? "Aktif" : "Pasif")</small></h2>
+        <p>@v.Specialties</p><p>🏥 @v.Clinic?.Name</p>
+        <footer><a asp-action="Details" asp-route-id="@v.Id">Detay ve müsaitlik →</a><a asp-action="Edit" asp-route-id="@v.Id">Düzenle</a></footer>
+    </article>
+}
+</div>

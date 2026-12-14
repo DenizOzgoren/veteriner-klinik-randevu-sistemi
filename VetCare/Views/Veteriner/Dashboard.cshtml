@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+    ViewData["Intro"] = "Günlük çalışma alanınız.";
+    var cards = new PanelCard[]
+    {
+        new("📅", "Randevu talepleri", "Gelen talepleri inceleme, onaylama ve reddetme."),
+        new("🕒", "Müsaitlik", "Haftalık uygun saatlerinizi düzenleme."),
+        new("🩺", "Muayene notları", "Muayene bulgularını ve takip tarihini kaydetme.")
+    };
+}
+<partial name="_Dashboard" model="cards" />

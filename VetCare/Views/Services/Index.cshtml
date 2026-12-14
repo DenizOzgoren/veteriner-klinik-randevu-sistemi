@@ -1,0 +1,20 @@
+@model List<Service>
+@{ ViewData["Title"] = "Hizmetler"; }
+<header><h1>Hizmetler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Hizmet ekle</a></header>
+<partial name="_RecordFilters" model="@("Hizmet adı ara")" />
+@if (!Model.Any()) { <p class="empty">Hizmet bulunamadı. Yeni hizmet için önce bir klinik kaydedin.</p> }
+<div class="records">
+@foreach (var s in Model)
+{
+    <article>
+        <h2>@s.Name <small class="@(s.IsActive ? "" : "inactive")">@(s.IsActive ? "Aktif" : "Pasif")</small></h2>
+        <p>@s.Clinic?.Name</p>
+        <p><strong>@s.DurationMinutes dk · @s.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) TL</strong></p>
+        <p>@s.Description</p>
+        <footer>
+            <a asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
+            <form method="post" asp-action="Delete" asp-route-id="@s.Id" data-confirm="@s.Name hizmeti silinsin mi?"><button class="danger">Sil</button></form>
+        </footer>
+    </article>
+}
+</div>

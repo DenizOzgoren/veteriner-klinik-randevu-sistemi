@@ -117,9 +117,31 @@ namespace VetCare.Areas.Identity.Pages.Account
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
                 var result = await _userManager.CreateAsync(user, Input.Password);
-
                 if (result.Succeeded)
                 {
+                    // Yeni kayıt olan kullanıcıya otomatik Üye rolü ata
+                    var roleResult = await _userManager.AddToRoleAsync(user, "Üye");
+
+                    if (!roleResult.Succeeded)
+                    {
+                        var deleteResult = await _userManager.DeleteAsync(user);
+
+                        if (!deleteResult.Succeeded)
+                        {
+                            _logger.LogError("Rol ataması başarısız olan kullanıcı silinemedi.");
+                        }
+
+                        foreach (var error in roleResult.Errors)
+                        {
+                            ModelState.AddModelError(string.Empty, error.Description);
+                        }
+
+                        ModelState.AddModelError(string.Empty,
+                            "Üyelik yetkisi oluşturulamadı.");
+
+                        return Page();
+                    }
+
                     _logger.LogInformation("User created a new account with password.");
 
                     var userId = await _userManager.GetUserIdAsync(user);

@@ -1,0 +1,27 @@
+@model PanelCard[]
+<section class="vc-panel" aria-labelledby="panel-title">
+    <header>
+        <div>
+            <span class="fw-semibold">Merhaba, @User.Identity?.Name</span>
+            <h1 id="panel-title">@ViewData["Title"]</h1>
+            <p class="mb-0">@ViewData["Intro"]</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-area="Identity" asp-page="/Account/Manage/Index">Hesabım</a>
+    </header>
+    <h2 class="h4 fw-bold mb-3">Planlanan özellikler</h2>
+    <div class="row g-3">
+        @foreach (var card in Model)
+        {
+            <div class="col-12 col-lg-4">
+                <details>
+                    <summary>
+                        <span aria-hidden="true">@card.Icon</span>
+                        <strong>@card.Title</strong>
+                        <small>Geliştirme aşamasında</small>
+                    </summary>
+                    <p>@card.Description</p>
+                </details>
+            </div>
+        }
+    </div>
+</section>

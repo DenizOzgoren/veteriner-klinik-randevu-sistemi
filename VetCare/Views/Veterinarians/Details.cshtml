@@ -1,0 +1,47 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+    var hours = ((List<ClinicWorkingHour>)ViewBag.Hours).OrderBy(h => ((int)h.Day + 6) % 7).ToList();
+    var slots = (List<VeterinarianAvailability>)ViewBag.Slots;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat;
+}
+<header><h1>@Model.FullName</h1><a asp-action="Edit" asp-route-id="@Model.Id">Hekimi düzenle</a></header>
+<article>
+    <h2>@Model.Specialties</h2>
+    <p>@Model.Clinic?.Name · @Model.User?.Email · @(Model.IsActive ? "Aktif" : "Pasif")</p>
+    <p>@Model.Biography</p>
+    <div>Hizmetler
+        @foreach (var s in (List<Service>)ViewBag.Services)
+        {
+            <small>@s.Name @(s.IsActive ? "" : "(pasif)")</small>
+        }
+    </div>
+</article>
+<h2>Haftalık müsaitlik</h2>
+<p><a asp-controller="Clinics" asp-action="Details" asp-route-id="@Model.ClinicId">Klinik saatlerini yönet</a></p>
+@if (hours.Count == 0) { <p class="empty">Önce klinik için açık günleri ve saatleri kaydedin.</p> }
+else
+{
+    @foreach (var slot in slots.OrderBy(a => ((int)a.Day + 6) % 7).Prepend(null))
+    {
+        <form class="hours" method="post" asp-action="Slot" asp-route-id="@Model.Id">
+            <strong>@(slot == null ? "Yeni aralık" : tr.GetDayName(slot.Day))</strong>
+            <input type="hidden" name="slotId" value="@slot?.Id" />
+            <label>Gün ve klinik saatleri
+                <select name="day" required>
+                    @foreach (var h in hours)
+                    {
+                        <option value="@h.Day" selected="@(h.Day == slot?.Day)">@tr.GetDayName(h.Day) · @h.OpeningTime.ToString("HH:mm")–@h.ClosingTime.ToString("HH:mm")</option>
+                    }
+                </select>
+            </label>
+            <label>Başlangıç<input type="time" name="start" value="@slot?.StartTime.ToString("HH:mm")" required /></label>
+            <label>Bitiş<input type="time" name="end" value="@slot?.EndTime.ToString("HH:mm")" required /></label>
+            <button>@(slot == null ? "Ekle" : "Güncelle")</button>
+            @if (slot != null)
+            {
+                <button class="danger" formnovalidate asp-action="RemoveSlot" asp-route-id="@Model.Id" data-confirm="Bu müsaitlik kaldırılsın mı?">Kaldır</button>
+            }
+        </form>
+    }
+}

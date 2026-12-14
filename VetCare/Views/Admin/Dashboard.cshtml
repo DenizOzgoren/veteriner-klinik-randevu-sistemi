@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Admin Paneli";
+    Layout = "_Management";
+    var cards = new[]
+    {
+        ("Clinics", "🏥 Klinikler", "Çalışma günleri, saatler ve iletişim bilgileri.", ViewData["Clinics"]),
+        ("Services", "📋 Hizmetler", "Hizmet süresi, ücretler ve aktiflik durumu.", ViewData["Services"]),
+        ("Veterinarians", "🩺 Hekimler", "Veteriner hesapları, hizmetler ve müsaitlik.", ViewData["Vets"])
+    };
+}
+<header>
+    <div>Merhaba, @User.Identity?.Name<h1>Admin Paneli</h1></div>
+    <a asp-area="Identity" asp-page="/Account/Manage/Index">Hesabım</a>
+</header>
+<div class="records">
+    @foreach (var (controller, title, intro, count) in cards)
+    {
+        <a class="record" asp-controller="@controller" asp-action="Index">
+            <article>
+                <h2>@title <small>@count kayıt</small></h2>
+                <p>@intro</p>
+                <footer>Yönet →</footer>
+            </article>
+        </a>
+    }
+</div>

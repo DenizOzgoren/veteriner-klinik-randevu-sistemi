@@ -1,0 +1,24 @@
+@model List<Clinic>
+@{ ViewData["Title"] = "Klinikler"; }
+<header><h1>Klinikler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Klinik ekle</a></header>
+<form class="filters" method="get">
+    <input name="q" value="@Context.Request.Query["q"]" placeholder="Ad, adres veya telefon" aria-label="Klinik ara" />
+    <select name="day" aria-label="Açık olduğu gün">
+        <option value="">Tüm günler</option>
+        @foreach (var day in Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7))
+        {
+            <option value="@day" selected="@(Context.Request.Query["day"] == day.ToString())">@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetDayName(day)</option>
+        }
+    </select>
+    <button>Filtrele</button><a asp-action="Index">Temizle</a>
+</form>
+@if (!Model.Any()) { <p class="empty">Klinik bulunamadı. Yeni bir klinik ekleyin veya filtreleri temizleyin.</p> }
+<div class="records">
+@foreach (var c in Model)
+{
+    <article>
+        <h2>🏥 @c.Name</h2><p>@c.Address</p><p>@c.Phone</p>
+        <footer><a asp-action="Details" asp-route-id="@c.Id">Detay ve saatler →</a><a asp-action="Edit" asp-route-id="@c.Id">Düzenle</a></footer>
+    </article>
+}
+</div>

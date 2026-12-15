@@ -1,3 +1,3 @@
 namespace VetCare;
 
-public record PanelCard(string Icon, string Title, string Description);
+public record PanelCard(string Icon, string Title, string Description, string? Controller = null);

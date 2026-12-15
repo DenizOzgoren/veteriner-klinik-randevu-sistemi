@@ -8,19 +8,30 @@
         </div>
         <a class="btn btn-outline-primary" asp-area="Identity" asp-page="/Account/Manage/Index">Hesabım</a>
     </header>
-    <h2 class="h4 fw-bold mb-3">Planlanan özellikler</h2>
+    <h2 class="h4 fw-bold mb-3">@(Model.Any(c => c.Controller != null) ? "İşlemlerim" : "Planlanan özellikler")</h2>
     <div class="row g-3">
         @foreach (var card in Model)
         {
             <div class="col-12 col-lg-4">
-                <details>
-                    <summary>
-                        <span aria-hidden="true">@card.Icon</span>
-                        <strong>@card.Title</strong>
-                        <small>Geliştirme aşamasında</small>
-                    </summary>
-                    <p>@card.Description</p>
-                </details>
+                @if (card.Controller != null)
+                {
+                    <a asp-controller="@card.Controller" asp-action="Index" class="btn btn-primary d-flex flex-column align-items-start gap-2 p-4 text-start rounded-4 shadow-sm">
+                        <span class="fs-3" aria-hidden="true">@card.Icon</span>
+                        <strong>@card.Title →</strong>
+                        <span class="fw-normal">@card.Description</span>
+                    </a>
+                }
+                else
+                {
+                    <details>
+                        <summary>
+                            <span aria-hidden="true">@card.Icon</span>
+                            <strong>@card.Title</strong>
+                            <small>Geliştirme aşamasında</small>
+                        </summary>
+                        <p>@card.Description</p>
+                    </details>
+                }
             </div>
         }
     </div>

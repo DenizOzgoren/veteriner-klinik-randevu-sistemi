@@ -21,6 +21,10 @@
             <p>@appointment.StartTime.ToString("d MMMM yyyy, dddd", tr)<br />
                 <strong>@appointment.StartTime.ToString("HH:mm") – @appointment.EndTime.ToString("HH:mm")</strong></p>
             <p>@appointment.Service?.Clinic?.Name<br />@appointment.Veterinarian?.FullName</p>
+            @if (appointment.Status == AppointmentStatus.Rejected && !string.IsNullOrWhiteSpace(appointment.RejectionReason))
+            {
+                <p><strong>Ret nedeni</strong> @appointment.RejectionReason</p>
+            }
             <footer>@appointment.DurationMinutes dk · @appointment.Price.ToString("N2", tr) TL</footer>
         </article>
     }

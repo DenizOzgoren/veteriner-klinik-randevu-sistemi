@@ -1,23 +1,19 @@
-﻿@page
+@page
 @model RegisterConfirmationModel
 @{
-    ViewData["Title"] = "Register confirmation";
+    ViewData["Title"] = "Üyelik onayı";
 }
 
-<h1>@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
+<section class="surface p-4">
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.EmailConfirmationUrl != null)
     {
-<p>
-    This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
-</p>
+        <p>Yerel geliştirme ortamında hesabınızı aşağıdaki bağlantıyla onaylayabilirsiniz. Bu bağlantı yalnızca bir kez gösterilir.</p>
+        <a class="btn btn-primary" id="confirm-link" href="@Model.EmailConfirmationUrl">Hesabımı onayla</a>
     }
     else
     {
-<p>
-        Please check your email to confirm your account.
-</p>
+        <p>Giriş yapabilmek için e-posta adresinizi onaylamanız gerekir.</p>
     }
-}
-
+    <a class="btn btn-outline-primary" asp-page="./Login">Giriş yap</a>
+</section>

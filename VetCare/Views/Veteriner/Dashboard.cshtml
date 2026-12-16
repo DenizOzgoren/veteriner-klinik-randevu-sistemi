@@ -1,3 +1,4 @@
+@model VetCare.ViewModels.VeterinerDashboard
 @{
     ViewData["Title"] = "Veteriner Paneli";
     var today = DateTime.Today;
@@ -6,35 +7,73 @@
 }
 <section aria-labelledby="panel-title">
     <partial name="_Dashboard" />
-    <div class="vet-grid">
-        <section class="surface agenda" aria-labelledby="agenda-title">
-            <h2 id="agenda-title">Günlük program</h2>
-            <p>@today.ToString("d MMMM yyyy, dddd", tr)</p>
-            <ol class="week" aria-label="Bu hafta">
-                @for (var i = 0; i < 7; i++)
+    @if (TempData["Success"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    @if (!Model.Active)
+    {
+        <p class="alert alert-warning">Aktif hekim profiliniz yok. Klinik yöneticinize başvurun.</p>
+    }
+    else
+    {
+        <div class="vet-grid">
+            <section class="surface agenda" aria-labelledby="agenda-title">
+                <h2 id="agenda-title">Günlük program</h2>
+                <p>@today.ToString("d MMMM yyyy, dddd", tr)</p>
+                <ol class="week" aria-label="Bu hafta">
+                    @for (var i = 0; i < 7; i++)
+                    {
+                        var day = monday.AddDays(i);
+                        <li aria-current="@(day == today ? "date" : null)">
+                            <time datetime="@day.ToString("yyyy-MM-dd")">
+                                @day.ToString("ddd", tr)<strong>@day.Day</strong>
+                            </time>
+                        </li>
+                    }
+                </ol>
+                <h3>Onaylı randevular</h3>
+                @if (Model.Approved.Count == 0)
                 {
-                    var day = monday.AddDays(i);
-                    <li aria-current="@(day == today ? "date" : null)">
-                        <time datetime="@day.ToString("yyyy-MM-dd")">
-                            @day.ToString("ddd", tr)<strong>@day.Day</strong>
-                        </time>
-                    </li>
+                    <p>Yaklaşan onaylı randevunuz yok.</p>
                 }
-            </ol>
-            <div class="status-row">
-                <svg class="icon tile" aria-hidden="true"><use href="#ic-clock"/></svg>
-                <div><h3>Çalışma saatleri</h3><p>Günlük program ve haftalık müsaitlik bu panelde henüz görüntülenemiyor.</p></div>
-            </div>
-        </section>
-        <div class="surface vet-queue">
-            <section class="status-row">
-                <svg class="icon tile" aria-hidden="true"><use href="#ic-calendar"/></svg>
-                <div><h2>Randevu talepleri</h2><p>Talep inceleme ve onay ekranı hazırlanıyor.</p></div>
+                @foreach (var visit in Model.Approved)
+                {
+                    <partial name="_Visit" model="visit" />
+                }
+                <h3 class="mt-4">Haftalık çalışma saatleri</h3>
+                @if (Model.Hours.Count == 0)
+                {
+                    <p>Klinik yöneticisi henüz müsaitlik tanımlamadı.</p>
+                }
+                @foreach (var hours in Model.Hours)
+                {
+                    <p>@tr.DateTimeFormat.GetDayName(hours.Day) · @hours.StartTime.ToString("HH:mm") – @hours.EndTime.ToString("HH:mm")</p>
+                }
             </section>
-            <section class="status-row">
-                <svg class="icon tile" aria-hidden="true"><use href="#ic-notes"/></svg>
-                <div><h2>Hasta bilgileri</h2><p>Hasta kartları ve muayene notları henüz kullanıma açık değil.</p></div>
+            <section class="surface agenda">
+                <h2>Randevu talepleri <span class="badge text-bg-warning">@Model.Pending.Count</span></h2>
+                @if (Model.Pending.Count == 0)
+                {
+                    <p>Karar bekleyen yeni talep yok.</p>
+                }
+                @foreach (var request in Model.Pending)
+                {
+                    <article class="mb-3">
+                        <partial name="_Visit" model="request" />
+                        <form method="post" asp-action="Approve" asp-route-id="@request.Id">
+                            <button class="btn btn-primary">Onayla</button>
+                        </form>
+                        <details class="mt-2">
+                            <summary class="text-danger">Reddet</summary>
+                            <form method="post" asp-action="Reject" asp-route-id="@request.Id">
+                                <label class="form-label w-100">Ret nedeni (üyeye gösterilir)
+                                    <textarea class="form-control" name="reason" required maxlength="500"></textarea>
+                                </label>
+                                <button class="btn btn-outline-danger">Talebi reddet</button>
+                            </form>
+                        </details>
+                    </article>
+                }
             </section>
         </div>
-    </div>
+    }
 </section>

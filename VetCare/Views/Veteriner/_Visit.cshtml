@@ -1,0 +1,6 @@
+@model Appointment
+<div class="border-top py-3 mt-2">
+    <strong>@Model.StartTime.ToString("dd.MM.yyyy HH:mm") – @Model.EndTime.ToString("HH:mm")</strong>
+    <p>@Model.Pet?.Name · @Model.Pet?.Species · @Model.Pet?.Breed</p>
+    <p>@Model.Service?.Name · @Model.DurationMinutes dk</p>
+</div>

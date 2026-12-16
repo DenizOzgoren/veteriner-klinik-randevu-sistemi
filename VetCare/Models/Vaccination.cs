@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VetCare.Models;
 
+public enum DoseStatus { Overdue, Upcoming, Later, NoNextDose }
+
 public class Vaccination : IValidatableObject
 {
     public int Id { get; set; }
@@ -27,6 +29,13 @@ public class Vaccination : IValidatableObject
     [StringLength(500)]
     [Display(Name = "Açıklama")]
     public string? Notes { get; set; }
+
+    public static DoseStatus GetDoseStatus(DateOnly? nextDose, DateOnly today)
+    {
+        if (nextDose is null) return DoseStatus.NoNextDose;
+        if (nextDose < today) return DoseStatus.Overdue;
+        return nextDose <= today.AddDays(30) ? DoseStatus.Upcoming : DoseStatus.Later;
+    }
 
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)

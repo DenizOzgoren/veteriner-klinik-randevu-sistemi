@@ -1,0 +1,27 @@
+@model Vaccination
+@{
+    ViewData["Title"] = Model.VaccineName;
+    var status = Vaccination.GetDoseStatus(Model.NextDoseDate, DateOnly.FromDateTime(DateTime.Today));
+}
+<header>
+    <h1>@Model.VaccineName</h1>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+</header>
+<article>
+    <partial name="_DoseStatus" model="status" />
+    <dl class="pet-facts">
+        <div><dt>Hayvan</dt><dd><a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.Pet?.Name</a></dd></div>
+        <div><dt>Uygulama tarihi</dt><dd>@Model.VaccinationDate.ToString("dd.MM.yyyy")</dd></div>
+        <div><dt>Sonraki doz</dt><dd>@(Model.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</dd></div>
+        <div><dt>Not</dt><dd>@(Model.Notes ?? "—")</dd></div>
+    </dl>
+    <footer class="justify-content-between">
+        <a asp-action="Index" asp-route-petId="@Model.PetId">Hayvanın aşıları</a>
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id" data-confirm="Bu aşı kaydı silinsin mi?">
+            <button class="danger">Kaydı sil</button>
+        </form>
+    </footer>
+</article>
+@section Scripts {
+    <script src="~/js/management.js" asp-append-version="true"></script>
+}

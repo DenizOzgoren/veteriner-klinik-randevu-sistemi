@@ -1,26 +1,34 @@
 @{
     ViewData["Title"] = "Admin Paneli";
     Layout = "_Management";
-    var cards = new[]
+    var modules = new[]
     {
-        ("Clinics", "🏥 Klinikler", "Çalışma günleri, saatler ve iletişim bilgileri.", ViewData["Clinics"]),
-        ("Services", "📋 Hizmetler", "Hizmet süresi, ücretler ve aktiflik durumu.", ViewData["Services"]),
-        ("Veterinarians", "🩺 Hekimler", "Veteriner hesapları, hizmetler ve müsaitlik.", ViewData["Vets"])
+        ("Clinics", "clinic", "Klinikler", "İletişim bilgileri ve haftalık çalışma saatleri", ViewData["Clinics"]),
+        ("Services", "notes", "Hizmetler", "Süreler, ücretler ve hizmet durumu", ViewData["Services"]),
+        ("Veterinarians", "vet", "Veteriner hekimler", "Hekim profilleri, hizmetler ve müsaitlik", ViewData["Vets"])
     };
 }
-<header>
-    <div>Merhaba, @User.Identity?.Name<h1>Admin Paneli</h1></div>
-    <a asp-area="Identity" asp-page="/Account/Manage/Index">Hesabım</a>
-</header>
-<div class="records">
-    @foreach (var (controller, title, intro, count) in cards)
+<partial name="_Dashboard" />
+<dl class="admin-stats" aria-label="Kayıt sayıları">
+    @foreach (var (_, icon, title, _, count) in modules)
     {
-        <a class="record" asp-controller="@controller" asp-action="Index">
-            <article>
-                <h2>@title <small>@count kayıt</small></h2>
-                <p>@intro</p>
-                <footer>Yönet →</footer>
-            </article>
-        </a>
+        <div class="surface">
+            <dt><svg class="icon" aria-hidden="true"><use href="#ic-@icon"/></svg> @title</dt>
+            <dd>@count</dd>
+        </div>
     }
-</div>
+</dl>
+<section class="surface module-list" aria-labelledby="admin-modules-title">
+    <h2 id="admin-modules-title">Klinik yönetimi</h2>
+    @foreach (var (controller, icon, title, description, _) in modules)
+    {
+        <div class="module-row">
+            <svg class="icon tile" aria-hidden="true"><use href="#ic-@icon"/></svg>
+            <div><h3>@title</h3><p>@description</p></div>
+            <div class="row-actions">
+                <a asp-controller="@controller" asp-action="Index" aria-label="@title listesini aç">Listeyi aç</a>
+                <a class="btn btn-outline-primary" asp-controller="@controller" asp-action="Edit" aria-label="@title için yeni kayıt ekle">Yeni kayıt</a>
+            </div>
+        </div>
+    }
+</section>

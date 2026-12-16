@@ -1,20 +1,47 @@
 @model List<Service>
 @{ ViewData["Title"] = "Hizmetler"; }
-<header><h1>Hizmetler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Hizmet ekle</a></header>
+<header><h1>Hizmetler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#ic-plus"/></svg> Hizmet ekle</a></header>
 <partial name="_RecordFilters" model="@("Hizmet adı ara")" />
 @if (!Model.Any()) { <p class="empty">Hizmet bulunamadı. Yeni hizmet için önce bir klinik kaydedin.</p> }
-<div class="records">
-@foreach (var s in Model)
+else
 {
-    <article>
-        <h2>@s.Name <small class="@(s.IsActive ? "" : "inactive")">@(s.IsActive ? "Aktif" : "Pasif")</small></h2>
-        <p>@s.Clinic?.Name</p>
-        <p><strong>@s.DurationMinutes dk · @s.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) TL</strong></p>
-        <p>@s.Description</p>
-        <footer>
-            <a asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
-            <form method="post" asp-action="Delete" asp-route-id="@s.Id" data-confirm="@s.Name hizmeti silinsin mi?"><button class="danger">Sil</button></form>
-        </footer>
-    </article>
+    <div class="surface directory">
+        <table aria-label="@ViewData["Title"]">
+            <thead>
+                <tr>
+                    <th scope="col">Hizmet</th>
+                    <th scope="col">Klinik</th>
+                    <th scope="col">Süre</th>
+                    <th scope="col">Ücret</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <th scope="row">
+                        @s.Name
+                        <small class="@(s.IsActive ? "" : "inactive")">@(s.IsActive ? "Aktif" : "Pasif")</small>
+                        @if (!string.IsNullOrWhiteSpace(s.Description))
+                        {
+                            <details><summary>Açıklama</summary>@s.Description</details>
+                        }
+                    </th>
+                    <td data-label="Klinik">@s.Clinic?.Name</td>
+                    <td data-label="Süre">@s.DurationMinutes dk</td>
+                    <td data-label="Ücret">@s.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) TL</td>
+                    <td>
+                        <div class="row-actions">
+                            <a asp-action="Edit" asp-route-id="@s.Id">Düzenle</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@s.Id" data-confirm="@s.Name hizmeti silinsin mi?">
+                                <button class="danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 }
-</div>

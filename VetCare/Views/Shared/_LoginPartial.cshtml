@@ -12,7 +12,7 @@
         </li>
     }
     <li class="nav-item">
-        <a class="nav-link text-break" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">Merhaba, @User.Identity?.Name</a>
+        <a class="nav-link account-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım"><svg class="icon" aria-hidden="true"><use href="#ic-user"/></svg> Hesabım</a>
     </li>
     <li class="nav-item">
         <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">

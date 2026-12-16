@@ -1,11 +1,11 @@
 @model string
-<form class="filters" method="get">
-    <input name="q" value="@Context.Request.Query["q"]" placeholder="@Model" aria-label="@Model" />
-    <select name="clinicId" asp-items="ViewBag.Clinics" aria-label="Klinik"><option value="">Tüm klinikler</option></select>
-    <select name="active" aria-label="Durum">
+<form class="filters" method="get" role="search" aria-label="Kayıt arama ve filtreleme">
+    <label class="filter-search">Ara<input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="@Model" aria-label="@Model" /></label>
+    <label>Klinik<select name="clinicId" asp-items="ViewBag.Clinics" aria-label="Klinik"><option value="">Tüm klinikler</option></select></label>
+    <label>Durum<select name="active" aria-label="Durum">
         <option value="">Tüm durumlar</option>
         <option value="true" selected="@(Context.Request.Query["active"] == "true")">Aktif</option>
         <option value="false" selected="@(Context.Request.Query["active"] == "false")">Pasif</option>
-    </select>
-    <button>Filtrele</button><a asp-action="Index">Temizle</a>
+    </select></label>
+    <div class="filter-actions"><button>Filtrele</button><a asp-action="Index">Temizle</a></div>
 </form>

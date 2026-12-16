@@ -1,11 +1,40 @@
 @{
     ViewData["Title"] = "Veteriner Paneli";
-    ViewData["Intro"] = "Günlük çalışma alanınız.";
-    var cards = new PanelCard[]
-    {
-        new("📅", "Randevu talepleri", "Gelen talepleri inceleme, onaylama ve reddetme."),
-        new("🕒", "Müsaitlik", "Haftalık uygun saatlerinizi düzenleme."),
-        new("🩺", "Muayene notları", "Muayene bulgularını ve takip tarihini kaydetme.")
-    };
+    var today = DateTime.Today;
+    var monday = today.AddDays(-((int)today.DayOfWeek + 6) % 7);
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
 }
-<partial name="_Dashboard" model="cards" />
+<section aria-labelledby="panel-title">
+    <partial name="_Dashboard" />
+    <div class="vet-grid">
+        <section class="surface agenda" aria-labelledby="agenda-title">
+            <h2 id="agenda-title">Günlük program</h2>
+            <p>@today.ToString("d MMMM yyyy, dddd", tr)</p>
+            <ol class="week" aria-label="Bu hafta">
+                @for (var i = 0; i < 7; i++)
+                {
+                    var day = monday.AddDays(i);
+                    <li aria-current="@(day == today ? "date" : null)">
+                        <time datetime="@day.ToString("yyyy-MM-dd")">
+                            @day.ToString("ddd", tr)<strong>@day.Day</strong>
+                        </time>
+                    </li>
+                }
+            </ol>
+            <div class="status-row">
+                <svg class="icon tile" aria-hidden="true"><use href="#ic-clock"/></svg>
+                <div><h3>Çalışma saatleri</h3><p>Günlük program ve haftalık müsaitlik bu panelde henüz görüntülenemiyor.</p></div>
+            </div>
+        </section>
+        <div class="surface vet-queue">
+            <section class="status-row">
+                <svg class="icon tile" aria-hidden="true"><use href="#ic-calendar"/></svg>
+                <div><h2>Randevu talepleri</h2><p>Talep inceleme ve onay ekranı hazırlanıyor.</p></div>
+            </section>
+            <section class="status-row">
+                <svg class="icon tile" aria-hidden="true"><use href="#ic-notes"/></svg>
+                <div><h2>Hasta bilgileri</h2><p>Hasta kartları ve muayene notları henüz kullanıma açık değil.</p></div>
+            </section>
+        </div>
+    </div>
+</section>

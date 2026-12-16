@@ -9,32 +9,38 @@
 <section class="manage">
     <header><h1>@ViewData["Title"]</h1><a asp-action="Index">← Hayvanlarım</a></header>
     <form class="editor" asp-action="Edit" asp-route-id="@id" method="post">
-        <label class="wide">Hayvanın adı
-            <input asp-for="Name" required maxlength="50" placeholder="Pamuk" />
-            <span class="text-danger" asp-validation-for="Name"></span>
-        </label>
-        <label>Tür
-            <input asp-for="Species" list="types" required maxlength="50" placeholder="Seç veya yaz" />
-            <datalist id="types">
-                @foreach (var type in new[] { "Kedi", "Köpek", "Kuş", "Tavşan", "Balık" })
-                {
-                    <option value="@type"></option>
-                }
-            </datalist>
-            <span class="text-danger" asp-validation-for="Species"></span>
-        </label>
-        <label>Irk
-            <input asp-for="Breed" required maxlength="100" placeholder="Örn. Tekir" />
-            <span class="text-danger" asp-validation-for="Breed"></span>
-        </label>
-        <label>Doğum tarihi
-            <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" required max="@DateTime.Today.ToString("yyyy-MM-dd")" />
-            <span class="text-danger" asp-validation-for="BirthDate"></span>
-        </label>
-        <label>Ağırlık (kg)
-            <input asp-for="Weight" inputmode="decimal" required placeholder="Örn. 4,5" />
-            <span class="text-danger" asp-validation-for="Weight"></span>
-        </label>
+        <fieldset class="editor-section wide">
+            <legend>Temel bilgiler</legend>
+            <label class="wide">Hayvanın adı
+                <input asp-for="Name" required maxlength="50" placeholder="Pamuk" />
+                <span class="text-danger" asp-validation-for="Name"></span>
+            </label>
+            <label>Tür
+                <input asp-for="Species" list="types" required maxlength="50" placeholder="Seç veya yaz" />
+                <datalist id="types">
+                    @foreach (var type in new[] { "Kedi", "Köpek", "Kuş", "Tavşan", "Balık" })
+                    {
+                        <option value="@type"></option>
+                    }
+                </datalist>
+                <span class="text-danger" asp-validation-for="Species"></span>
+            </label>
+            <label>Irk
+                <input asp-for="Breed" required maxlength="100" placeholder="Örn. Tekir" />
+                <span class="text-danger" asp-validation-for="Breed"></span>
+            </label>
+        </fieldset>
+        <fieldset class="editor-section wide">
+            <legend>Doğum ve ağırlık</legend>
+            <label>Doğum tarihi
+                <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" required max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span class="text-danger" asp-validation-for="BirthDate"></span>
+            </label>
+            <label>Ağırlık (kg)
+                <input asp-for="Weight" inputmode="decimal" required placeholder="Örn. 4,5" />
+                <span class="text-danger" asp-validation-for="Weight"></span>
+            </label>
+        </fieldset>
         <footer><button>@(id == 0 ? "Profil oluştur" : "Değişiklikleri kaydet")</button><a asp-action="Index">Vazgeç</a></footer>
     </form>
 </section>

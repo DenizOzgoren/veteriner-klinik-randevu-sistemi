@@ -5,26 +5,38 @@
 }
 <section class="manage">
     <header>
-        <div><a asp-action="Index">← Hayvanlarım</a><h1 class="mt-2">🐾 @Model.Name</h1></div>
+        <div><a asp-action="Index">← Hayvanlarım</a><h1 class="mt-2">@Model.Name</h1></div>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Profili düzenle</a>
     </header>
     @if (TempData["Success"] is string ok) { <div role="status" class="alert alert-success">@ok</div> }
     @if (TempData["Error"] is string error) { <div role="alert" class="alert alert-danger">@error</div> }
-    <article>
-        <h2>Profil bilgileri</h2>
-        <dl class="row row-cols-2 row-cols-md-4 g-3">
-            <div><dt>Tür</dt><dd>@Model.Species</dd></div>
-            <div><dt>Irk</dt><dd>@Model.Breed</dd></div>
-            <div><dt>Doğum tarihi</dt><dd>@Model.BirthDate.ToString("dd.MM.yyyy")</dd></div>
-            <div><dt>Ağırlık</dt><dd>@Model.Weight.ToString(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) kg</dd></div>
-        </dl>
-        <footer class="justify-content-between">
-            <span>Aşı veya randevu kaydı bulunan profiller silinemez.</span>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="@Model.Name profili kalıcı olarak silinsin mi?">
-                <button class="danger">Profili sil</button>
-            </form>
-        </footer>
-    </article>
+    <div class="pet-detail-grid">
+        <aside class="pet-detail-portrait" aria-label="Evcil hayvan profili">
+            <svg class="icon tile" aria-hidden="true"><use href="#ic-paw"/></svg>
+            <strong>@Model.Name</strong>
+            <span>@Model.Species · @Model.Breed</span>
+        </aside>
+        <article>
+            <h2>Profil bilgileri</h2>
+            <dl class="pet-facts">
+                <div><dt>Tür</dt><dd>@Model.Species</dd></div>
+                <div><dt>Irk</dt><dd>@Model.Breed</dd></div>
+                <div><dt>Doğum tarihi</dt><dd>@Model.BirthDate.ToString("dd.MM.yyyy")</dd></div>
+                <div><dt>Ağırlık</dt><dd>@Model.Weight.ToString(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) kg</dd></div>
+            </dl>
+            <footer class="justify-content-between">
+                <span>Aşı veya randevu kaydı bulunan profiller silinemez.</span>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="@Model.Name profili kalıcı olarak silinsin mi?">
+                    <button class="danger">Profili sil</button>
+                </form>
+            </footer>
+        </article>
+    </div>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="mb-0">Aşı geçmişi</h2>
+        <a asp-controller="Vaccinations" asp-action="Edit" asp-route-petId="@Model.Id">Aşı ekle</a>
+    </div>
+    <partial name="_VaccineHistory" model="@((List<Vaccination>)ViewBag.Vaccinations)" />
 </section>
 @section Scripts {
     <script src="~/js/management.js" asp-append-version="true"></script>

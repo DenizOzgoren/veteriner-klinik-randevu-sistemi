@@ -36,7 +36,11 @@ public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> u
     public async Task<IActionResult> Details([FromRoute] int id)
     {
         var pet = await MyPets.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id);
-        return pet == null ? NotFound() : View(pet);
+        if (pet == null) return NotFound();
+        ViewBag.Vaccinations = await db.Vaccinations.AsNoTracking()
+            .Where(v => v.PetId == id && v.Pet!.OwnerId == OwnerId)
+            .OrderByDescending(v => v.VaccinationDate).ThenByDescending(v => v.Id).ToListAsync();
+        return View(pet);
     }
 
     [HttpGet]

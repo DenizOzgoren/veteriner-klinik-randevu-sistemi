@@ -1,11 +1,47 @@
+@model Dictionary<DoseStatus, int>
 @{
     ViewData["Title"] = "Üye Paneli";
-    ViewData["Intro"] = "Minik dostlarınız için kişisel takip alanınız.";
-    var cards = new PanelCard[]
-    {
-        new("🐾", "Hayvanlarım", "Dostlarının profillerini görüntüle ve düzenle.", "Pets"),
-        new("📅", "Randevularım", "Uygun saat seçme ve randevu durumunu izleme."),
-        new("💉", "Aşı takibi", "Aşı geçmişini ve sonraki doz tarihlerini görüntüleme.")
-    };
 }
-<partial name="_Dashboard" model="cards" />
+<section aria-labelledby="panel-title">
+    <partial name="_Dashboard" />
+    <div class="member-grid">
+        <section class="surface member-profiles" aria-labelledby="profiles-title">
+            <div>
+                <svg class="icon tile" aria-hidden="true"><use href="#ic-paw"/></svg>
+                <h2 id="profiles-title">Hayvanlarım</h2>
+                <p>Evcil hayvanlarınızın profillerini açın, ağırlık ve doğum bilgilerini güncelleyin.</p>
+                <a class="btn btn-primary" asp-controller="Pets" asp-action="Index">Profilleri aç <svg class="icon" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+            </div>
+            <img src="~/friends.svg" asp-append-version="true" alt="" width="520" height="360" />
+        </section>
+        <aside class="surface shortcuts">
+            <h2>Hızlı işlemler</h2>
+            <a asp-controller="Pets" asp-action="Edit"><svg class="icon" aria-hidden="true"><use href="#ic-plus"/></svg> Hayvan ekle</a>
+            <a asp-area="Identity" asp-page="/Account/Manage/Index"><svg class="icon" aria-hidden="true"><use href="#ic-user"/></svg> Hesap ayarları</a>
+        </aside>
+    </div>
+    <div class="surface member-tracking">
+        <section class="status-row">
+            <svg class="icon tile" aria-hidden="true"><use href="#ic-calendar"/></svg>
+            <div>
+                <h2><a asp-controller="Appointments" asp-action="Index">Randevularım →</a></h2>
+                <p>Randevu taleplerinizi ve durumlarını görüntüleyin.</p>
+                <a class="btn btn-primary mt-3" asp-controller="Appointments" asp-action="Create">Randevu oluştur</a>
+            </div>
+        </section>
+        <section class="status-row">
+            <svg class="icon tile" aria-hidden="true"><use href="#ic-vaccine"/></svg>
+            <div class="flex-grow-1">
+                <h2><a asp-controller="Vaccinations" asp-action="Index">Aşı takibi →</a></h2>
+                @foreach (var status in Enum.GetValues<DoseStatus>())
+                {
+                    <a class="d-flex justify-content-between gap-2 align-items-center py-1"
+                       asp-controller="Vaccinations" asp-action="Index" asp-route-status="@status">
+                        <partial name="_DoseStatus" model="status" />
+                        <strong>@Model.GetValueOrDefault(status)</strong>
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+</section>

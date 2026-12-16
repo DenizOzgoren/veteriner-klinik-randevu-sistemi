@@ -1,0 +1,43 @@
+@model List<Vaccination>
+@{
+    ViewData["Title"] = "Aşılarım";
+    var pets = (List<Pet>)ViewBag.Pets;
+    int? petId = ViewBag.PetId;
+    DoseStatus? selected = ViewBag.Status;
+}
+<header>
+    <h1>Aşılarım</h1>
+    @if (pets.Count > 0)
+    {
+        <a class="btn btn-primary" asp-action="Edit" asp-route-petId="@petId">Aşı ekle</a>
+    }
+</header>
+@if (pets.Count == 0)
+{
+    <p class="empty">Aşı kaydetmek için önce <a asp-controller="Pets" asp-action="Edit">hayvan ekleyin</a>.</p>
+}
+else
+{
+    <form class="filters" method="get">
+        <label>Hayvan
+            <select name="petId">
+                <option value="">Tümü</option>
+                @foreach (var pet in pets)
+                {
+                    <option value="@pet.Id" selected="@(pet.Id == petId)">@pet.Name</option>
+                }
+            </select>
+        </label>
+        <label>Sonraki doz
+            <select name="status">
+                <option value="">Tümü</option>
+                <option value="Overdue" selected="@(selected == DoseStatus.Overdue)">Gecikmiş</option>
+                <option value="Upcoming" selected="@(selected == DoseStatus.Upcoming)">Bugün ve sonraki 30 gün</option>
+                <option value="Later" selected="@(selected == DoseStatus.Later)">İleriki tarihli</option>
+                <option value="NoNextDose" selected="@(selected == DoseStatus.NoNextDose)">Sonraki doz yok</option>
+            </select>
+        </label>
+        <div class="filter-actions"><button>Filtrele</button><a asp-action="Index">Temizle</a></div>
+    </form>
+    <partial name="_VaccineHistory" model="Model" />
+}

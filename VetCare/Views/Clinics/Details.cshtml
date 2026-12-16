@@ -4,26 +4,36 @@
     var hours = (List<ClinicWorkingHour>)ViewBag.Hours;
 }
 <header><h1>@Model.Name</h1><a asp-action="Edit" asp-route-id="@Model.Id">Kliniği düzenle</a></header>
-<article>
-    <p>@Model.Address</p><p>@Model.Phone · @Model.Email</p>@Model.Description
-</article>
-<h2>Haftalık çalışma saatleri</h2>
-<p>Her günü ayrı kaydedin. Saat tanımlanmayan günlere hekim eklenemez.</p>
-@foreach (var day in Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7))
-{
-    var h = hours.SingleOrDefault(x => x.Day == day);
-    <form class="hours" method="post" asp-action="Hours" asp-route-id="@Model.Id">
-        <strong>@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetDayName(day)
-            <small>@(h == null ? "Tanımsız" : h.IsClosed ? "Kapalı" : "Açık")</small>
-        </strong>
-        <input type="hidden" name="day" value="@day" />
-        <input type="hidden" name="hourId" value="@h?.Id" />
-        <label>Açılış<input name="start" type="time" value="@(h?.IsClosed == false ? h.OpeningTime.ToString("HH:mm") : "09:00")" required /></label>
-        <label>Kapanış<input name="end" type="time" value="@(h?.IsClosed == false ? h.ClosingTime.ToString("HH:mm") : "18:00")" required /></label>
-        <label><input type="checkbox" name="closed" value="true" checked="@(h?.IsClosed == true)" /> Kapalı</label>
-        <button>@(h == null ? "Kaydet" : "Güncelle")</button>
-    </form>
-}
+<div class="schedule-grid">
+    <aside>
+        <article>
+            <h2>İletişim ve adres</h2>
+            <p>@Model.Address</p>
+            <p>@Model.Phone</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Email)) { <p>@Model.Email</p> }
+            @Model.Description
+        </article>
+    </aside>
+    <section aria-labelledby="hours-title">
+        <h2 id="hours-title">Haftalık çalışma saatleri</h2>
+        <p>Her günü ayrı kaydedin. Saat tanımlanmayan günlere hekim eklenemez.</p>
+        @foreach (var day in Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7))
+        {
+            var h = hours.SingleOrDefault(x => x.Day == day);
+            <form class="hours clinic-hours" method="post" asp-action="Hours" asp-route-id="@Model.Id">
+                <strong>@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetDayName(day)
+                    <small class="@(h == null ? "undefined" : h.IsClosed ? "inactive" : "")">@(h == null ? "Tanımsız" : h.IsClosed ? "Kapalı" : "Açık")</small>
+                </strong>
+                <input type="hidden" name="day" value="@day" />
+                <input type="hidden" name="hourId" value="@h?.Id" />
+                <label>Açılış<input name="start" type="time" value="@(h?.IsClosed == false ? h.OpeningTime.ToString("HH:mm") : "09:00")" required /></label>
+                <label>Kapanış<input name="end" type="time" value="@(h?.IsClosed == false ? h.ClosingTime.ToString("HH:mm") : "18:00")" required /></label>
+                <label><input type="checkbox" name="closed" value="true" checked="@(h?.IsClosed == true)" /> Kapalı</label>
+                <button>@(h == null ? "Kaydet" : "Güncelle")</button>
+            </form>
+        }
+    </section>
+</div>
 <form method="post" asp-action="Delete" asp-route-id="@Model.Id" data-confirm="Klinik ve çalışma saatleri silinsin mi?">
     <button class="danger">Kliniği sil</button>
 </form>

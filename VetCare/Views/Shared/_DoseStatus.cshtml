@@ -1,0 +1,11 @@
+@model DoseStatus
+@{
+    var (label, style) = Model switch
+    {
+        DoseStatus.Overdue => ("Gecikmiş", "text-bg-danger"),
+        DoseStatus.Upcoming => ("Yaklaşan (30 gün)", "text-bg-warning"),
+        DoseStatus.Later => ("İleriki tarihli", "text-bg-success"),
+        _ => ("Sonraki doz yok", "text-bg-secondary")
+    };
+}
+<span class="badge @style">@label</span>

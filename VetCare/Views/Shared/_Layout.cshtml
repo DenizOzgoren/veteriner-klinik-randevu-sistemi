@@ -16,13 +16,14 @@
 </head>
 
 <body class="app-body">
+    <partial name="_Icons" />
 
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+        <nav aria-label="Ana menü" class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
             <div class="container">
 
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    <span class="brand-mark">🐾</span>
+                    <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#ic-paw"/></svg></span>
                     VetCare
                 </a>
 
@@ -31,7 +32,7 @@
                         data-bs-target="#mainNavbar"
                         aria-controls="mainNavbar"
                         aria-expanded="false"
-                        aria-label="Menüyü aç">
+                        aria-label="Ana menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -44,14 +45,16 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Privacy">
-                                Gizlilik
-                            </a>
-                        </li>
+                        @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
+                             ViewContext.RouteData.Values["action"]?.ToString() == "Index")
+                        {
+                            <li class="nav-item"><a class="nav-link" href="#services">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#guide">Nasıl çalışır?</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Gizlilik</a></li>
                     </ul>
 
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center login-menu">
                         <partial name="_LoginPartial" />
                     </div>
 
@@ -65,14 +68,18 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
-            <p class="mb-2 mb-md-0">
-                © @DateTime.Now.Year VetCare - Veteriner Klinik Yönetim Sistemi
-            </p>
-
-            <a asp-controller="Home" asp-action="Privacy">
-                Gizlilik Politikası
-            </a>
+        <div class="container footer-inner">
+            <div>
+                <a class="footer-brand" asp-controller="Home" asp-action="Index">
+                    <svg class="icon" aria-hidden="true"><use href="#ic-paw"/></svg> VetCare
+                </a>
+                <p>Veteriner klinik yönetimi ve evcil hayvan profilleri</p>
+            </div>
+            <nav aria-label="Alt menü">
+                <a asp-controller="Home" asp-action="Index">Ana sayfa</a>
+                <a asp-controller="Home" asp-action="Privacy">Gizlilik politikası</a>
+            </nav>
+            <span>© @DateTime.Now.Year VetCare</span>
         </div>
     </footer>
 

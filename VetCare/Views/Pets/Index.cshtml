@@ -12,45 +12,48 @@
         <div><a asp-controller="Uye" asp-action="Dashboard">← Üye Paneli</a>
             <h1 class="mt-2">Hayvanlarım <small>@Model.Count profil</small></h1>
         </div>
-        <a asp-action="Edit" class="btn btn-primary">＋ Hayvan ekle</a>
+        <a asp-action="Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#ic-plus"/></svg> Hayvan ekle</a>
     </header>
     @if (TempData["Success"] is string ok) { <div role="status" class="alert alert-success">@ok</div> }
     @if (species.Count == 0)
     {
         <div class="empty text-center py-5">
-            <h2>🐾 İlk dostunu ekle</h2>
-            <p>Hayvanının bilgilerini kaydettiğinde profili burada görünecek.</p>
+            <svg class="icon tile" aria-hidden="true"><use href="#ic-paw"/></svg>
+            <h2>İlk profili oluşturun</h2>
+            <p>Hayvanınızın bilgilerini kaydettiğinizde profili burada görünecek.</p>
             <a asp-action="Edit">Profil oluştur →</a>
         </div>
     }
     else
     {
-        <form class="filters" method="get">
-            <input type="search" name="q" value="@ViewBag.Search" placeholder="Hayvan adı ara" aria-label="Hayvan adı" />
-            <select name="species" aria-label="Tür">
+        <form class="filters" method="get" role="search" aria-label="Kayıt arama ve filtreleme">
+            <label class="filter-search">Ara<input type="search" name="q" value="@ViewBag.Search" placeholder="Hayvan adı ara" aria-label="Hayvan adı" /></label>
+            <label>Tür<select name="species" aria-label="Tür">
                 <option value="">Tüm türler</option>
                 @foreach (var type in species)
                 {
                     <option value="@type" selected="@(string.Equals(type, (string?)ViewBag.SelectedSpecies, StringComparison.Ordinal))">@type</option>
                 }
-            </select>
-            <button>Filtrele</button><a asp-action="Index">Temizle</a>
+            </select></label>
+            <div class="filter-actions"><button>Filtrele</button><a asp-action="Index">Temizle</a></div>
         </form>
-        @if (Model.Count == 0) { <p class="empty">Aramana uygun profil bulunamadı. Adı veya türü değiştirmeyi dene.</p> }
+        @if (Model.Count == 0) { <p class="empty">Eşleşen profil bulunamadı. Adı veya türü değiştirmeyi deneyin.</p> }
     }
-    <div class="records">
+    <div class="records pet-gallery">
         @foreach (var pet in Model)
         {
-            var icon = pet.Species.ToLower(tr) switch
-            {
-                "kedi" => "🐱", "köpek" => "🐶", "kuş" => "🐦", "tavşan" => "🐰", "balık" => "🐠", _ => "🐾"
-            };
-            <article>
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="fs-2 rounded-circle bg-success-subtle p-2" aria-hidden="true">@icon</span>
-                    <div><h2 class="mb-1">@pet.Name</h2>@pet.Species · @pet.Breed</div>
+            <article class="pet-card">
+                <div class="pet-identity">
+                    <svg class="icon tile" aria-hidden="true"><use href="#ic-paw"/></svg>
+                    <div>
+                        <h2>@pet.Name</h2>
+                        <p>@pet.Species · @pet.Breed</p>
+                    </div>
                 </div>
-                <p><small>@pet.Weight.ToString(tr) kg</small> <small class="inactive">Doğum · @pet.BirthDate.ToString("dd.MM.yyyy")</small></p>
+                <dl class="pet-card-facts">
+                    <div><dt>Ağırlık</dt><dd>@pet.Weight.ToString(tr) kg</dd></div>
+                    <div><dt>Doğum tarihi</dt><dd>@pet.BirthDate.ToString("dd.MM.yyyy")</dd></div>
+                </dl>
                 <footer class="justify-content-between">
                     <a asp-action="Details" asp-route-id="@pet.Id">Profili gör →</a>
                     <a asp-action="Edit" asp-route-id="@pet.Id">Düzenle</a>

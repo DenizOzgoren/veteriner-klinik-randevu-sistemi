@@ -1,15 +1,39 @@
 @model List<Veterinarian>
 @{ ViewData["Title"] = "Hekimler"; }
-<header><h1>Hekimler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Hekim ekle</a></header>
+<header><h1>Hekimler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#ic-plus"/></svg> Hekim ekle</a></header>
 <partial name="_RecordFilters" model="@("Ad veya uzmanlık ara")" />
 @if (!Model.Any()) { <p class="empty">Hekim bulunamadı. Yeni hekim için önce bir klinik kaydedin.</p> }
-<div class="records">
-@foreach (var v in Model)
+else
 {
-    <article>
-        <h2>@v.FullName <small class="@(v.IsActive ? "" : "inactive")">@(v.IsActive ? "Aktif" : "Pasif")</small></h2>
-        <p>@v.Specialties</p><p>🏥 @v.Clinic?.Name</p>
-        <footer><a asp-action="Details" asp-route-id="@v.Id">Detay ve müsaitlik →</a><a asp-action="Edit" asp-route-id="@v.Id">Düzenle</a></footer>
-    </article>
+    <div class="surface directory">
+        <table aria-label="@ViewData["Title"]">
+            <thead>
+                <tr>
+                    <th scope="col">Hekim</th>
+                    <th scope="col">Uzmanlık</th>
+                    <th scope="col">Klinik</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <th scope="row">
+                        @v.FullName
+                        <small class="@(v.IsActive ? "" : "inactive")">@(v.IsActive ? "Aktif" : "Pasif")</small>
+                    </th>
+                    <td data-label="Uzmanlık">@v.Specialties</td>
+                    <td data-label="Klinik">@v.Clinic?.Name</td>
+                    <td>
+                        <div class="row-actions">
+                            <a asp-action="Details" asp-route-id="@v.Id">Detay ve müsaitlik</a>
+                            <a asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 }
-</div>

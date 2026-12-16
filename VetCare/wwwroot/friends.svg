@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" fill="none">
+  <title>Kedi ve köpek profilleri</title>
+  <defs>
+    <clipPath id="frame"><rect x="19" y="9" width="482" height="338" rx="16"/></clipPath>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#77988a" opacity=".38"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="#d9f2e9" d="M0 0h520v360H0z"/>
+    <circle cx="307" cy="192" r="153" fill="#fff1cf"/>
+    <path fill="url(#dots)" d="M18 8h140v132H18zm388 223h114v130H406z"/>
+    <g stroke="#86ac9d" stroke-width="1.4">
+      <circle cx="307" cy="192" r="166" stroke-dasharray="2 7"/>
+      <path d="M79 83h34m-17-17v34m318-22h22m-11-11v22"/>
+    </g>
+    <!-- Köpek profili -->
+    <path fill="#194e43" d="M111 356c12-63 64-100 76-146 10-36 2-66 26-101 24-36 79-56 131-35 21 8 33 23 44 46 5 11 15 14 33 17l40 6c11 2 13 9 8 21-5 14-11 23-26 32-6 20-20 28-47 30l-34 3c-20 3-22 26-16 45 10 31 39 61 70 82Z"/>
+    <path fill="#31695d" d="M260 76c-20 14-25 34-21 58 5 36 30 82 6 129-13 26-39 50-47 93h-87c12-63 64-100 76-146 10-36 2-66 26-101 12-17 28-27 47-33Z"/>
+    <path fill="#113e36" d="M300 106c-35-30-70-8-79 22-11 35-12 71 16 83 20 8 56-7 62-30 6-24 14-64 1-75Z"/>
+    <path fill="#73988a" d="M389 131c10 5 26 9 44 11l29 5-19 49c-6 20-20 28-47 30l-34 3c-20 3-22 26-16 45 10 31 39 61 70 82h-67c-43-59-59-120-15-156 19-15 53-30 55-69Z"/>
+    <path fill="#102f2b" d="M441 141l20 2c12 2 13 10 8 21l-6 11c-18-6-26-18-22-34Z"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M298 112c14 25-2 76-18 88-12 9-26 14-39 12M343 121q11-11 24-3" stroke="#98b7a9" stroke-width="2.6"/>
+      <path d="M347 134q12-10 23 1-12 10-23-1Z" fill="#102f2b" stroke="#102f2b" stroke-width="2"/>
+      <circle cx="362" cy="132" r="2" fill="#fff"/>
+      <path d="M442 196q-37 10-65-1" stroke="#173f37" stroke-width="3"/>
+      <path d="M296 291q21-7 54-28l6 16q-29 20-56 27Z" fill="#ed9476"/>
+      <!-- Kedi profili -->
+      <path d="M77 356q18-31 22-58l-5-89-7-52q-1-9 6-5l53 36q21-4 36 0l35-41q6-6 6 4l-1 45q39 25 43 74 2 45 31 86" fill="#adcabb" stroke="#f6f7f1" stroke-width="4"/>
+      <path d="M83 356c27-37 12-66 7-78l-17-10q-9-6 2-12l23-14 13-25q20-27 60-26l45-41-7 62c19 27 11 62-14 85-16 16-16 39-11 59Z" fill="#faf9f3"/>
+      <path d="m99 205-6-44 42 30m42 12 33-40-7 42" fill="#699384"/>
+      <path d="M112 238q11-8 23-3-9 14-23 3Z" fill="#194e43"/>
+      <path d="m72 257 13 1-9 10Z" fill="#194e43"/>
+      <path d="M87 280q10 2 16-4m4-13-56-5m57 12-53 10m62-4-37 19" stroke="#426e61" stroke-width="1.8"/>
+      <path d="M216 217q18 49-21 80-13 13-13 33" stroke="#91ae9f" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

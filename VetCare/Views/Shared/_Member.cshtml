@@ -1,0 +1,26 @@
+@{
+    Layout = "_Layout";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/management.css" asp-append-version="true" />
+}
+<section class="manage">
+    <nav class="d-flex flex-wrap gap-3 mb-3" aria-label="Üye menüsü">
+        <a asp-controller="Uye" asp-action="Dashboard">Üye paneli</a>
+        <a asp-controller="Pets" asp-action="Index">Hayvanlarım</a>
+        <a asp-controller="Vaccinations" asp-action="Index">Aşılarım</a>
+        <a asp-controller="Appointments" asp-action="Index">Randevularım</a>
+    </nav>
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @RenderBody()
+</section>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

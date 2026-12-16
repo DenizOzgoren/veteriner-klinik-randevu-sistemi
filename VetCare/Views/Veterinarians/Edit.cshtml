@@ -5,14 +5,17 @@
 }
 <header><h1>@ViewData["Title"]</h1></header>
 <form class="editor" asp-action="Edit" asp-route-id="@id" method="post">
-    <label>Adı soyadı<input asp-for="FullName" maxlength="100" required /></label>
-    <label>Klinik<select asp-for="ClinicId" asp-items="ViewBag.Clinics" required><option value="">Klinik seçin</option></select></label>
-    <label class="wide">Uzmanlık alanları<input asp-for="Specialties" maxlength="250" required /></label>
-    <label class="wide">Biyografi<textarea asp-for="Biography" maxlength="1000"></textarea></label>
-    <label class="wide"><input asp-for="IsActive" /> Aktif hekim profili (hesap erişimini değiştirmez)</label>
-    <fieldset class="wide" id="serviceOptions">
-        <legend class="h5">Verdiği hizmetler</legend>
-        <p>Hizmetler kliniğe göre değişir. Klinik değişirse önceki seçimler kaldırılır.</p>
+    <fieldset class="editor-section wide">
+        <legend>Hekim profili</legend>
+        <label>Adı soyadı<input asp-for="FullName" maxlength="100" required /></label>
+        <label>Klinik<select asp-for="ClinicId" asp-items="ViewBag.Clinics" required><option value="">Klinik seçin</option></select></label>
+        <label class="wide">Uzmanlık alanları<input asp-for="Specialties" maxlength="250" required /></label>
+        <label class="wide">Biyografi<textarea asp-for="Biography" maxlength="1000"></textarea></label>
+        <label class="wide"><input asp-for="IsActive" /> Aktif hekim profili (hesap erişimini değiştirmez)</label>
+    </fieldset>
+    <fieldset class="editor-section wide" id="serviceOptions">
+        <legend>Verdiği hizmetler</legend>
+        <p class="wide">Hizmetler kliniğe göre değişir. Klinik değişirse önceki seçimler kaldırılır.</p>
         @foreach (var s in (List<Service>)ViewBag.Services)
         {
             var selected = Model.ServiceIds.Contains(s.Id);
@@ -24,17 +27,17 @@
                 </label>
             }
         }
-        <small hidden>Klinik seçin veya kliniğe aktif hizmet ekleyin.</small>
+        <small class="wide" hidden>Klinik seçin veya kliniğe aktif hizmet ekleyin.</small>
     </fieldset>
     @if (id == 0)
     {
-        <div class="wide">
-            <h2>Veteriner hesabı</h2>
-            <p>Yeni hesap doğrudan onaylanır. Hekimin adresini doğrulayın. 12–128 karakter, büyük ve küçük harf, rakam ve özel karakter kullanın.</p>
-        </div>
-        <label class="wide">E-posta<input asp-for="Email" autocomplete="off" required /></label>
-        <label>Parola<input asp-for="Password" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
-        <label>Parola tekrarı<input asp-for="ConfirmPassword" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
+        <fieldset class="editor-section wide">
+            <legend>Veteriner hesabı</legend>
+            <p class="wide">Yeni hesap doğrudan onaylanır. Hekimin adresini doğrulayın. 12–128 karakter, büyük ve küçük harf, rakam ve özel karakter kullanın.</p>
+            <label class="wide">E-posta<input asp-for="Email" autocomplete="off" required /></label>
+            <label>Parola<input asp-for="Password" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
+            <label>Parola tekrarı<input asp-for="ConfirmPassword" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
+        </fieldset>
     }
     <footer><button>@(id == 0 ? "Hekim ve hesap oluştur" : "Kaydet")</button><a asp-action="Index">Vazgeç</a></footer>
 </form>

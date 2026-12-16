@@ -1,0 +1,141 @@
+@model VetCare.ViewModels.AppointmentForm
+@{
+    ViewData["Title"] = "Randevu oluştur";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var date = Model.Date?.ToString("yyyy-MM-dd");
+}
+<header><h1>Randevu oluştur</h1><a asp-action="Index">Randevularım</a></header>
+@if (ViewBag.Pets is List<Pet> pets && ViewBag.Services is List<Service> services)
+{
+    @if (pets.Count == 0)
+    {
+        <p class="empty">Randevu oluşturmak için önce <a asp-controller="Pets" asp-action="Edit">hayvan ekleyin</a>.</p>
+    }
+    else if (services.Count == 0)
+    {
+        <p class="empty">Şu anda randevuya açık hizmet bulunmuyor.</p>
+    }
+    else
+    {
+        <form class="editor" asp-action="Create" method="get">
+            <fieldset class="editor-section">
+                <legend>Hayvan ve klinik hizmeti</legend>
+                <label>Hayvan
+                    <select asp-for="PetId" required>
+                        <option value="">Hayvan seçin</option>
+                        @foreach (var pet in pets)
+                        {
+                            <option value="@pet.Id">@pet.Name · @pet.Species</option>
+                        }
+                    </select>
+                </label>
+                <label>Klinik ve hizmet
+                    <select asp-for="ServiceId" required>
+                        <option value="">Hizmet seçin</option>
+                        @foreach (var service in services)
+                        {
+                            <option value="@service.Id">@service.Clinic?.Name · @service.Name · @service.DurationMinutes dk · @service.Price.ToString("N2", tr) TL</option>
+                        }
+                    </select>
+                </label>
+            </fieldset>
+            <footer><button>Hekimleri göster</button></footer>
+        </form>
+    }
+}
+else
+{
+    var pet = (Pet)ViewBag.Pet;
+    var service = (Service)ViewBag.Service;
+    var vet = ViewBag.Vet as Veterinarian;
+    <article class="mb-3">
+        <h2>Randevu özeti</h2>
+        <dl class="pet-facts">
+            <div><dt>Hayvan</dt><dd>@pet.Name</dd></div>
+            <div><dt>Klinik</dt><dd>@service.Clinic?.Name</dd></div>
+            <div><dt>Hizmet</dt><dd>@service.Name · @service.DurationMinutes dk</dd></div>
+            <div><dt>Ücret</dt><dd>@service.Price.ToString("N2", tr) TL</dd></div>
+            @if (vet != null && Model.Date is DateOnly day)
+            {
+                <div><dt>Hekim</dt><dd>@vet.FullName</dd></div>
+                <div><dt>Tarih</dt><dd>@day.ToString("d MMMM yyyy, dddd", tr)</dd></div>
+                @if (Model.Time is TimeOnly time)
+                {
+                    <div><dt>Saat</dt><dd>@time.ToString("HH:mm") – @time.AddMinutes(service.DurationMinutes).ToString("HH:mm")</dd></div>
+                }
+            }
+        </dl>
+        <footer>
+            <a asp-action="Create" asp-route-petId="@pet.Id">Hayvan veya hizmeti değiştir</a>
+            @if (vet != null)
+            {
+                <a asp-action="Create" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id">Hekim veya tarihi değiştir</a>
+            }
+        </footer>
+    </article>
+
+    @if (ViewBag.Providers is List<Veterinarian> providers)
+    {
+        @if (providers.Count == 0)
+        {
+            <p class="empty">Bu hizmeti veren aktif hekim bulunmuyor. Başka bir hizmet seçin.</p>
+        }
+        else
+        {
+            <form class="editor" method="get" asp-action="Create">
+                <input type="hidden" asp-for="PetId" />
+                <input type="hidden" asp-for="ServiceId" />
+                <fieldset class="editor-section">
+                    <legend>Hekim ve tarih</legend>
+                    <label>Veteriner hekim
+                        <select asp-for="VeterinarianId" required>
+                            <option value="">Hekim seçin</option>
+                            @foreach (var provider in providers)
+                            {
+                                <option value="@provider.Id">@provider.FullName · @provider.Specialties</option>
+                            }
+                        </select>
+                    </label>
+                    <label>Tarih<input asp-for="Date" asp-format="{0:yyyy-MM-dd}" type="date" required min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+                </fieldset>
+                <footer><button>Uygun saatleri göster</button></footer>
+            </form>
+        }
+    }
+    else if (Model.Time == null)
+    {
+        var slots = (List<TimeOnly>)ViewBag.Slots;
+        <article>
+            <h2>Uygun başlangıç saatleri</h2>
+            @if (slots.Count == 0)
+            {
+                <p>Bu tarihte uygun saat bulunamadı. Başka bir hekim veya tarih seçin.</p>
+            }
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach (var slot in slots)
+                {
+                    <a class="btn btn-outline-primary" asp-action="Create" asp-route-petId="@pet.Id"
+                       asp-route-serviceId="@service.Id" asp-route-veterinarianId="@vet?.Id"
+                       asp-route-date="@date" asp-route-time="@slot.ToString("HH:mm")">@slot.ToString("HH:mm")</a>
+                }
+            </div>
+        </article>
+    }
+    else
+    {
+        <form class="editor" method="post" asp-action="Create">
+            <input type="hidden" asp-for="PetId" />
+            <input type="hidden" asp-for="ServiceId" />
+            <input type="hidden" asp-for="VeterinarianId" />
+            <input type="hidden" name="Date" value="@date" />
+            <input type="hidden" name="ReviewedTerms" value="@VetCare.ViewModels.AppointmentForm.TermsFor(service)" />
+            <input type="hidden" name="Time" value="@Model.Time.Value.ToString("HH:mm")" />
+            <p>Talebiniz hekimin onayına gönderilecek.</p>
+            <footer>
+                <button>Randevu talebi oluştur</button>
+                <a asp-action="Create" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id"
+                   asp-route-veterinarianId="@vet?.Id" asp-route-date="@date">Saati değiştir</a>
+            </footer>
+        </form>
+    }
+}

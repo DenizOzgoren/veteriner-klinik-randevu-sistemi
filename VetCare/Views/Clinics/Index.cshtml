@@ -1,24 +1,46 @@
 @model List<Clinic>
 @{ ViewData["Title"] = "Klinikler"; }
-<header><h1>Klinikler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary">＋ Klinik ekle</a></header>
-<form class="filters" method="get">
-    <input name="q" value="@Context.Request.Query["q"]" placeholder="Ad, adres veya telefon" aria-label="Klinik ara" />
-    <select name="day" aria-label="Açık olduğu gün">
+<header><h1>Klinikler <small>@Model.Count</small></h1><a asp-action="Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#ic-plus"/></svg> Klinik ekle</a></header>
+<form class="filters" method="get" role="search" aria-label="Kayıt arama ve filtreleme">
+    <label class="filter-search">Ara<input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Ad, adres veya telefon" aria-label="Klinik ara" /></label>
+    <label>Açık olduğu gün<select name="day" aria-label="Açık olduğu gün">
         <option value="">Tüm günler</option>
         @foreach (var day in Enum.GetValues<DayOfWeek>().OrderBy(d => ((int)d + 6) % 7))
         {
             <option value="@day" selected="@(Context.Request.Query["day"] == day.ToString())">@System.Globalization.CultureInfo.GetCultureInfo("tr-TR").DateTimeFormat.GetDayName(day)</option>
         }
-    </select>
-    <button>Filtrele</button><a asp-action="Index">Temizle</a>
+    </select></label>
+    <div class="filter-actions"><button>Filtrele</button><a asp-action="Index">Temizle</a></div>
 </form>
 @if (!Model.Any()) { <p class="empty">Klinik bulunamadı. Yeni bir klinik ekleyin veya filtreleri temizleyin.</p> }
-<div class="records">
-@foreach (var c in Model)
+else
 {
-    <article>
-        <h2>🏥 @c.Name</h2><p>@c.Address</p><p>@c.Phone</p>
-        <footer><a asp-action="Details" asp-route-id="@c.Id">Detay ve saatler →</a><a asp-action="Edit" asp-route-id="@c.Id">Düzenle</a></footer>
-    </article>
+    <div class="surface directory">
+        <table aria-label="@ViewData["Title"]">
+            <thead>
+                <tr>
+                    <th scope="col">Klinik</th>
+                    <th scope="col">Adres</th>
+                    <th scope="col">Telefon</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <th scope="row">@c.Name</th>
+                    <td data-label="Adres">@c.Address</td>
+                    <td data-label="Telefon">@c.Phone</td>
+                    <td>
+                        <div class="row-actions">
+                            <a asp-action="Details" asp-route-id="@c.Id">Detay ve saatler</a>
+                            <a asp-action="Edit" asp-route-id="@c.Id">Düzenle</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 }
-</div>

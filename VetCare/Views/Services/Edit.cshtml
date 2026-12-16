@@ -2,11 +2,17 @@
 @{ ViewData["Title"] = Model.Id == 0 ? "Yeni hizmet" : "Hizmeti düzenle"; }
 <header><h1>@ViewData["Title"]</h1></header>
 <form class="editor" asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <label>Klinik<select asp-for="ClinicId" asp-items="ViewBag.Clinics" required><option value="">Klinik seçin</option></select></label>
-    <label>Hizmet adı<input asp-for="Name" required maxlength="100" /></label>
-    <label>Süre (dakika)<input asp-for="DurationMinutes" required min="1" max="480" /></label>
-    <label>Ücret (TL)<input asp-for="Price" type="text" inputmode="decimal" required placeholder="250,00" /></label>
-    <label class="wide">Açıklama<textarea asp-for="Description" maxlength="500"></textarea></label>
-    <label><input asp-for="IsActive" /> Aktif hizmet</label>
+    <fieldset class="editor-section wide">
+        <legend>Hizmet bilgileri</legend>
+        <label>Klinik<select asp-for="ClinicId" asp-items="ViewBag.Clinics" required><option value="">Klinik seçin</option></select></label>
+        <label>Hizmet adı<input asp-for="Name" required maxlength="100" /></label>
+        <label class="wide">Açıklama<textarea asp-for="Description" maxlength="500"></textarea></label>
+        <label><input asp-for="IsActive" /> Aktif hizmet</label>
+    </fieldset>
+    <fieldset class="editor-section wide">
+        <legend>Süre ve ücret</legend>
+        <label>Süre (dakika)<input asp-for="DurationMinutes" required min="1" max="480" /></label>
+        <label>Ücret (TL)<input asp-for="Price" type="text" inputmode="decimal" required placeholder="250,00" /></label>
+    </fieldset>
     <footer><button>Kaydet</button><a asp-action="Index">Vazgeç</a></footer>
 </form>

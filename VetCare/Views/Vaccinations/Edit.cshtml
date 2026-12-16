@@ -1,0 +1,55 @@
+@model Vaccination
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Aşı ekle" : "Aşı kaydını düzenle";
+    var pets = (List<Pet>)ViewBag.Pets;
+}
+<header><h1>@ViewData["Title"]</h1></header>
+@if (pets.Count == 0)
+{
+    <a asp-controller="Pets" asp-action="Edit">Önce bir hayvan ekleyin</a>
+}
+else
+{
+    <form class="editor" method="post" asp-action="Edit" asp-route-id="@Model.Id">
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        <fieldset class="editor-section">
+            <legend>Uygulanan aşı</legend>
+            <label>Hayvan
+                <select asp-for="PetId" required>
+                    <option value="">Hayvan seçin</option>
+                    @foreach (var pet in pets)
+                    {
+                        <option value="@pet.Id" data-birth="@pet.BirthDate.ToString("yyyy-MM-dd")">@pet.Name</option>
+                    }
+                </select>
+            </label>
+            <label>Aşı adı<input asp-for="VaccineName" required maxlength="100" pattern=".*\S.*" /></label>
+            <label>Uygulama tarihi
+                <input asp-for="VaccinationDate" type="date" asp-format="{0:yyyy-MM-dd}" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </label>
+            <label>Sonraki doz (isteğe bağlı)
+                <input asp-for="NextDoseDate" type="date" asp-format="{0:yyyy-MM-dd}" />
+            </label>
+            <label class="wide">Not (isteğe bağlı)<textarea asp-for="Notes" maxlength="500"></textarea></label>
+        </fieldset>
+        <footer><button>Kaydet</button><a asp-action="Index">Vazgeç</a></footer>
+    </form>
+}
+@section Scripts {
+    <script>
+        const pet = document.getElementById("PetId");
+        if (pet) {
+            const applied = document.getElementById("VaccinationDate");
+            const next = document.getElementById("NextDoseDate");
+            function updateDates() {
+                applied.min = pet.selectedOptions[0]?.dataset.birth || "";
+                const date = applied.valueAsDate;
+                if (date) date.setUTCDate(date.getUTCDate() + 1);
+                next.min = date ? date.toISOString().slice(0, 10) : "";
+            }
+            pet.addEventListener("change", updateDates);
+            applied.addEventListener("input", updateDates);
+            updateDates();
+        }
+    </script>
+}

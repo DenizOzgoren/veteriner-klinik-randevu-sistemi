@@ -119,6 +119,24 @@ public class VeterinariansController(ApplicationDbContext db, UserManager<Identi
     }
 
     [HttpPost]
+    public async Task<IActionResult> Delete([FromRoute] int id)
+    {
+        await using var tx = await Db.Database.BeginTransactionAsync();
+        var vet = await Db.Veterinarians.FindAsync(id);
+        if (vet == null) return NotFound();
+
+        if (await Db.Appointments.AnyAsync(a => a.VeterinarianId == id) ||
+            await Db.VeterinarianServices.AnyAsync(s => s.VeterinarianId == id) ||
+            await Db.VeterinarianAvailabilities.AnyAsync(w => w.VeterinarianId == id))
+            return Notice("Randevusu, hizmet bağlantısı veya müsaitliği olan hekim silinemez. Profili pasif yapabilirsiniz.", id, true);
+
+        Db.Remove(vet);
+        await Db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return Notice("Hekim profili silindi. Kullanıcı hesabı korundu.");
+    }
+
+    [HttpPost]
     public async Task<IActionResult> Slot([FromRoute] int id, DayOfWeek? day, TimeOnly? start, TimeOnly? end, int? slotId)
     {
         if (!ModelState.IsValid || day == null || start == null || end == null || start >= end)

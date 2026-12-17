@@ -26,6 +26,26 @@
                 <p><strong>Ret nedeni</strong> @appointment.RejectionReason</p>
             }
             <footer>@appointment.DurationMinutes dk · @appointment.Price.ToString("N2", tr) TL</footer>
+            @if (appointment.StartTime > DateTime.Now && appointment.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+            {
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@appointment.Id"
+                       asp-route-petId="@appointment.PetId" asp-route-serviceId="@appointment.ServiceId"
+                       asp-route-veterinarianId="@appointment.VeterinarianId"
+                       asp-route-date="@appointment.StartTime.ToString("yyyy-MM-dd")">Düzenle</a>
+                    <form asp-action="Delete" asp-route-id="@appointment.Id" method="post"
+                          data-confirm="Randevunuz iptal edilsin mi?">
+                        <button class="btn btn-outline-danger">İptal et</button>
+                    </form>
+                </div>
+            }
+            else if (appointment.Status == AppointmentStatus.Completed)
+            {
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@appointment.PetId">Muayene geçmişini gör</a>
+            }
         </article>
     }
 </div>
+@section Scripts {
+    <script src="~/js/management.js" asp-append-version="true"></script>
+}

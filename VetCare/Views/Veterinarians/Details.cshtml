@@ -54,3 +54,8 @@
         }
     </section>
 </div>
+
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="mt-3"
+      data-confirm="Hekim profili silinsin mi? Kullanıcı hesabı korunur.">
+    <button class="danger">Hekim profilini sil</button>
+</form>

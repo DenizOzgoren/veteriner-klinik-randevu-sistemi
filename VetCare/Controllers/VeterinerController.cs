@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
 using VetCare.ViewModels;
+using VetCare.Services;
 
 namespace VetCare.Controllers;
 
 [Authorize(Roles = "Veteriner")]
-[AutoValidateAntiforgeryToken]
-[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class VeterinerController(ApplicationDbContext db, UserManager<IdentityUser> users) : Controller
+public class VeterinerController(ApplicationDbContext db, UserManager<IdentityUser> users,
+    AppointmentService bookings) : AppointmentReviewController(bookings)
 {
     private IQueryable<Veterinarian> MyProfile =>
         db.Veterinarians.Where(v => v.UserId == users.GetUserId(User) && v.IsActive);
@@ -30,7 +30,7 @@ public class VeterinerController(ApplicationDbContext db, UserManager<IdentityUs
             .Where(a => a.Status == AppointmentStatus.Pending && a.StartTime > now)
             .OrderBy(a => a.StartTime).ToListAsync();
         var approved = await appointments
-            .Where(a => a.Status == AppointmentStatus.Approved && a.EndTime > now)
+            .Where(a => a.Status == AppointmentStatus.Approved)
             .OrderBy(a => a.StartTime).ToListAsync();
         var hours = await db.VeterinarianAvailabilities.AsNoTracking()
             .Where(w => w.VeterinarianId == vet.Id)
@@ -38,57 +38,48 @@ public class VeterinerController(ApplicationDbContext db, UserManager<IdentityUs
         return View(new VeterinerDashboard(true, pending, approved, hours));
     }
 
-    [HttpPost]
-    public Task<IActionResult> Approve([FromRoute] int id) =>
-        Decide(id, AppointmentStatus.Approved, null);
+    private IQueryable<Appointment> Assigned => db.Appointments
+        .Where(a => MyProfile.Any(v => v.Id == a.VeterinarianId));
 
-    [HttpPost]
-    public Task<IActionResult> Reject([FromRoute] int id, [FromForm] string? reason) =>
-        Decide(id, AppointmentStatus.Rejected, reason?.Trim());
-
-    private async Task<IActionResult> Decide(int id, AppointmentStatus decision, string? reason)
+    [HttpGet]
+    public async Task<IActionResult> Complete([FromRoute] int id)
     {
-        // Kontrol ve karar aynı SQLite yazma işlemi içinde gerçekleşir.
-        await using var tx = await db.Database.BeginTransactionAsync();
-        var owned = db.Appointments.Where(a => a.Id == id && MyProfile.Any(v => v.Id == a.VeterinarianId));
-        var appointment = await owned.SingleOrDefaultAsync();
-        if (appointment == null) return NotFound();
-        if (decision == AppointmentStatus.Rejected && (string.IsNullOrWhiteSpace(reason) || reason.Length > 500))
-            return Notice("Ret nedeni 1–500 karakter olmalı.", false);
-
-        var now = DateTime.Now;
-        var pending = owned.Where(a => a.Status == AppointmentStatus.Pending && a.StartTime > now);
-        if (decision == AppointmentStatus.Approved)
-        {
-            var day = appointment.StartTime.DayOfWeek;
-            var start = TimeOnly.FromDateTime(appointment.StartTime);
-            var end = TimeOnly.FromDateTime(appointment.EndTime);
-            // Talep alındıktan sonra klinik, hizmet veya hekim saatleri değişmiş olabilir.
-            pending = pending.Where(a =>
-                a.Service!.IsActive && a.Service.ClinicId == a.Veterinarian!.ClinicId &&
-                db.VeterinarianServices.Any(s => s.VeterinarianId == a.VeterinarianId && s.ServiceId == a.ServiceId) &&
-                db.ClinicWorkingHours.Any(h => h.ClinicId == a.Service.ClinicId && h.Day == day &&
-                    !h.IsClosed && h.OpeningTime <= start && h.ClosingTime >= end) &&
-                db.VeterinarianAvailabilities.Any(w => w.VeterinarianId == a.VeterinarianId &&
-                    w.Day == day && w.StartTime <= start && w.EndTime >= end) &&
-                !db.Appointments.Any(other => other.Id != a.Id && other.VeterinarianId == a.VeterinarianId &&
-                    (other.Status == AppointmentStatus.Approved || other.Status == AppointmentStatus.Pending) &&
-                    other.StartTime < a.EndTime && a.StartTime < other.EndTime));
-        }
-
-        if (!await pending.AnyAsync())
-            return Notice("Talep artık beklemiyor, zamanı geçti veya çalışma koşulları değişti.", false);
-
-        appointment.Status = decision;
-        appointment.RejectionReason = reason;
-        await db.SaveChangesAsync();
-        await tx.CommitAsync();
-        return Notice(decision == AppointmentStatus.Approved ? "Randevu onaylandı." : "Randevu reddedildi.", true);
+        var visit = await Assigned.AsNoTracking().Include(a => a.Pet).Include(a => a.Service)
+            .SingleOrDefaultAsync(a => a.Id == id);
+        if (visit == null) return NotFound();
+        if (visit.Status != AppointmentStatus.Approved || visit.EndTime > DateTime.Now)
+            return Conflict("Yalnızca süresi dolmuş onaylı randevular tamamlanabilir.");
+        return View(new ExaminationNote { AppointmentId = id, Appointment = visit });
     }
 
-    private IActionResult Notice(string message, bool success)
+    [HttpPost]
+    public async Task<IActionResult> Complete([FromRoute] int id,
+        [FromForm, Bind("Findings,Diagnosis,Treatment,FollowUpDate")] ExaminationNote note)
     {
-        TempData[success ? "Success" : "Error"] = message;
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var visit = await Assigned.Include(a => a.Pet).Include(a => a.Service)
+            .SingleOrDefaultAsync(a => a.Id == id);
+        if (visit == null) return NotFound();
+        if (visit.Status != AppointmentStatus.Approved || visit.EndTime > DateTime.Now ||
+            await db.ExaminationNotes.AnyAsync(n => n.AppointmentId == id))
+            return Conflict("Randevu henüz bitmemiş veya daha önce tamamlanmış.");
+
+        // Randevu numarası yalnızca doğrulanmış rota kaydından alınır.
+        note.AppointmentId = visit.Id;
+        ModelState.Remove(nameof(ExaminationNote.AppointmentId));
+        if (note.FollowUpDate <= DateOnly.FromDateTime(visit.StartTime))
+            ModelState.AddModelError(nameof(note.FollowUpDate), "Kontrol tarihi muayeneden sonra olmalı.");
+        note.Appointment = visit;
+        if (!ModelState.IsValid) return View(note);
+
+        note.Findings = note.Findings.Trim();
+        note.Diagnosis = note.Diagnosis?.Trim();
+        note.Treatment = note.Treatment?.Trim();
+        db.ExaminationNotes.Add(note);
+        visit.Status = AppointmentStatus.Completed;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        TempData["Success"] = "Muayene kaydedildi ve randevu tamamlandı.";
         return RedirectToAction(nameof(Dashboard));
     }
 }

@@ -40,6 +40,12 @@ public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> u
         ViewBag.Vaccinations = await db.Vaccinations.AsNoTracking()
             .Where(v => v.PetId == id && v.Pet!.OwnerId == OwnerId)
             .OrderByDescending(v => v.VaccinationDate).ThenByDescending(v => v.Id).ToListAsync();
+        ViewBag.Examinations = await db.ExaminationNotes.AsNoTracking()
+            .Include(n => n.Appointment).ThenInclude(a => a!.Veterinarian)
+            .Include(n => n.Appointment).ThenInclude(a => a!.Service)
+            .Where(n => n.Appointment!.PetId == id && n.Appointment.Pet!.OwnerId == OwnerId &&
+                n.Appointment.Status == AppointmentStatus.Completed)
+            .OrderByDescending(n => n.Appointment!.StartTime).ToListAsync();
         return View(pet);
     }
 
@@ -71,6 +77,9 @@ public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> u
             await db.Vaccinations.AnyAsync(v => v.PetId == id && v.Pet!.OwnerId == ownerId && v.VaccinationDate < birth))
             ModelState.AddModelError(nameof(input.BirthDate), "Doğum tarihi kayıtlı bir aşıdan sonra olamaz.");
 
+        if (id != 0 && input.BirthDate is DateOnly date &&
+            await db.Appointments.AnyAsync(a => a.PetId == id && a.StartTime < date.ToDateTime(TimeOnly.MinValue)))
+            ModelState.AddModelError(nameof(input.BirthDate), "Doğum tarihi kayıtlı bir randevudan sonra olamaz.");
         if (!ModelState.IsValid) return View(input);
         pet.Name = input.Name.Trim();
         pet.Species = input.Species.Trim();

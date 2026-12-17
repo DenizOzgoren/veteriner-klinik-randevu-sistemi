@@ -1,10 +1,12 @@
 @model VetCare.ViewModels.AppointmentForm
 @{
-    ViewData["Title"] = "Randevu oluştur";
+    int? editId = ViewBag.EditId;
+    var action = editId.HasValue ? "Edit" : "Create";
+    ViewData["Title"] = editId.HasValue ? "Randevuyu düzenle" : "Randevu oluştur";
     var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
     var date = Model.Date?.ToString("yyyy-MM-dd");
 }
-<header><h1>Randevu oluştur</h1><a asp-action="Index">Randevularım</a></header>
+<header><h1>@ViewData["Title"]</h1><a asp-action="Index">Randevularım</a></header>
 @if (ViewBag.Pets is List<Pet> pets && ViewBag.Services is List<Service> services)
 {
     @if (pets.Count == 0)
@@ -17,7 +19,7 @@
     }
     else
     {
-        <form class="editor" asp-action="Create" method="get">
+        <form class="editor" asp-action="@action" asp-route-id="@editId" method="get">
             <fieldset class="editor-section">
                 <legend>Hayvan ve klinik hizmeti</legend>
                 <label>Hayvan
@@ -66,10 +68,10 @@ else
             }
         </dl>
         <footer>
-            <a asp-action="Create" asp-route-petId="@pet.Id">Hayvan veya hizmeti değiştir</a>
+            <a asp-action="@action" asp-route-id="@editId" asp-route-petId="@pet.Id">Hayvan veya hizmeti değiştir</a>
             @if (vet != null)
             {
-                <a asp-action="Create" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id">Hekim veya tarihi değiştir</a>
+                <a asp-action="@action" asp-route-id="@editId" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id">Hekim veya tarihi değiştir</a>
             }
         </footer>
     </article>
@@ -82,7 +84,7 @@ else
         }
         else
         {
-            <form class="editor" method="get" asp-action="Create">
+            <form class="editor" method="get" asp-action="@action" asp-route-id="@editId">
                 <input type="hidden" asp-for="PetId" />
                 <input type="hidden" asp-for="ServiceId" />
                 <fieldset class="editor-section">
@@ -114,7 +116,7 @@ else
             <div class="d-flex flex-wrap gap-2 mt-2">
                 @foreach (var slot in slots)
                 {
-                    <a class="btn btn-outline-primary" asp-action="Create" asp-route-petId="@pet.Id"
+                    <a class="btn btn-outline-primary" asp-action="@action" asp-route-id="@editId" asp-route-petId="@pet.Id"
                        asp-route-serviceId="@service.Id" asp-route-veterinarianId="@vet?.Id"
                        asp-route-date="@date" asp-route-time="@slot.ToString("HH:mm")">@slot.ToString("HH:mm")</a>
                 }
@@ -123,17 +125,17 @@ else
     }
     else
     {
-        <form class="editor" method="post" asp-action="Create">
+        <form class="editor" method="post" asp-action="@action" asp-route-id="@editId">
             <input type="hidden" asp-for="PetId" />
             <input type="hidden" asp-for="ServiceId" />
             <input type="hidden" asp-for="VeterinarianId" />
             <input type="hidden" name="Date" value="@date" />
             <input type="hidden" name="ReviewedTerms" value="@VetCare.ViewModels.AppointmentForm.TermsFor(service)" />
             <input type="hidden" name="Time" value="@Model.Time.Value.ToString("HH:mm")" />
-            <p>Talebiniz hekimin onayına gönderilecek.</p>
+            <p>Talebiniz onaya gönderilecek. Değişiklik kaydedildiğinde önceki saat serbest kalır.</p>
             <footer>
-                <button>Randevu talebi oluştur</button>
-                <a asp-action="Create" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id"
+                <button>@(editId.HasValue ? "Değişiklikleri kaydet" : "Randevu talebi oluştur")</button>
+                <a asp-action="@action" asp-route-id="@editId" asp-route-petId="@pet.Id" asp-route-serviceId="@service.Id"
                    asp-route-veterinarianId="@vet?.Id" asp-route-date="@date">Saati değiştir</a>
             </footer>
         </form>

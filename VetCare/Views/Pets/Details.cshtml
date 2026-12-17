@@ -37,6 +37,25 @@
         <a asp-controller="Vaccinations" asp-action="Edit" asp-route-petId="@Model.Id">Aşı ekle</a>
     </div>
     <partial name="_VaccineHistory" model="@((List<Vaccination>)ViewBag.Vaccinations)" />
+    <h2 class="mt-4">Muayene geçmişi</h2>
+    @if (ViewBag.Examinations is List<ExaminationNote> notes && notes.Count > 0)
+    {
+        @foreach (var note in notes)
+        {
+            <article class="mb-3">
+                <h3>@note.Appointment!.StartTime.ToString("dd.MM.yyyy HH:mm") · @note.Appointment.Service?.Name</h3>
+                <p>@note.Appointment.Veterinarian?.FullName</p>
+                <p class="text-break"><strong>Bulgular</strong> @note.Findings</p>
+                @if (note.Diagnosis != null) { <p><strong>Teşhis</strong> @note.Diagnosis</p> }
+                @if (note.Treatment != null) { <p><strong>Tedavi ve öneriler</strong> @note.Treatment</p> }
+                @if (note.FollowUpDate != null) { <p><strong>Kontrol</strong> @note.FollowUpDate.Value.ToString("dd.MM.yyyy")</p> }
+            </article>
+        }
+    }
+    else
+    {
+        <p class="empty">Henüz kaydedilmiş muayene yok.</p>
+    }
 </section>
 @section Scripts {
     <script src="~/js/management.js" asp-append-version="true"></script>

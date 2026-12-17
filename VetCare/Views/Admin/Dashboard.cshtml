@@ -1,3 +1,4 @@
+@model List<Appointment>
 @{
     ViewData["Title"] = "Admin Paneli";
     Layout = "_Management";
@@ -30,5 +31,17 @@
                 <a class="btn btn-outline-primary" asp-controller="@controller" asp-action="Edit" aria-label="@title için yeni kayıt ekle">Yeni kayıt</a>
             </div>
         </div>
+    }
+</section>
+
+<section class="surface p-3 mt-3" aria-labelledby="requests">
+    <h2 id="requests">Randevu talepleri <span class="badge text-bg-warning">@Model.Count</span></h2>
+    @if (Model.Count == 0)
+    {
+        <p>Karar bekleyen yeni talep yok.</p>
+    }
+    @foreach (var request in Model)
+    {
+        <partial name="_ReviewAppointment" model="request" />
     }
 </section>

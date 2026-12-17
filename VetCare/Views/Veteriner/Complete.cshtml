@@ -1,0 +1,26 @@
+@model ExaminationNote
+@{
+    ViewData["Title"] = "Muayeneyi tamamla";
+    var visit = Model.Appointment!;
+}
+<section class="surface p-3 p-md-4">
+    <h1>@ViewData["Title"]</h1>
+    <partial name="_Visit" model="visit" />
+    <p>Notlar hayvan sahibinin muayene geçmişinde görünecek.</p>
+    <form asp-action="Complete" asp-route-id="@visit.Id" method="post">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <label asp-for="Findings" class="form-label"></label>
+        <textarea asp-for="Findings" class="form-control mb-3" required maxlength="2000" rows="4"></textarea>
+        <label asp-for="Diagnosis" class="form-label"></label>
+        <textarea asp-for="Diagnosis" class="form-control mb-3" maxlength="500"></textarea>
+        <label asp-for="Treatment" class="form-label"></label>
+        <textarea asp-for="Treatment" class="form-control mb-3" maxlength="1000"></textarea>
+        <label asp-for="FollowUpDate" class="form-label"></label>
+        <input asp-for="FollowUpDate" type="date" class="form-control mb-3" min="@visit.StartTime.AddDays(1).ToString("yyyy-MM-dd")" />
+        <button class="btn btn-primary">Kaydet ve tamamla</button>
+        <a asp-action="Dashboard" class="btn btn-link">Vazgeç</a>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

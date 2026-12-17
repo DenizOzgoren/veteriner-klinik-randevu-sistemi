@@ -1,0 +1,16 @@
+@model Appointment
+<article class="mb-3">
+    <partial name="_Visit" model="Model" />
+    <form method="post" asp-action="Approve" asp-route-id="@Model.Id">
+        <button class="btn btn-primary">Onayla</button>
+    </form>
+    <details class="mt-2">
+        <summary class="text-danger">Reddet</summary>
+        <form method="post" asp-action="Reject" asp-route-id="@Model.Id">
+            <label class="form-label w-100">Ret nedeni (üyeye gösterilir)
+                <textarea class="form-control" name="reason" required maxlength="500"></textarea>
+            </label>
+            <button class="btn btn-outline-danger">Talebi reddet</button>
+        </form>
+    </details>
+</article>

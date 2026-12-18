@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
+using VetCare.Services;
 using VetCare.ViewModels;
 
 namespace VetCare.Controllers;
@@ -12,7 +13,8 @@ namespace VetCare.Controllers;
 [Authorize(Roles = "Üye")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> users) : Controller
+public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> users,
+    VaccinationService vaccines) : Controller
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
     private string? OwnerId => users.GetUserId(User);
@@ -37,9 +39,8 @@ public class PetsController(ApplicationDbContext db, UserManager<IdentityUser> u
     {
         var pet = await MyPets.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id);
         if (pet == null) return NotFound();
-        ViewBag.Vaccinations = await db.Vaccinations.AsNoTracking()
-            .Where(v => v.PetId == id && v.Pet!.OwnerId == OwnerId)
-            .OrderByDescending(v => v.VaccinationDate).ThenByDescending(v => v.Id).ToListAsync();
+        if (OwnerId == null) return Forbid();
+        ViewBag.Vaccinations = await vaccines.HistoryAsync(OwnerId, id) ?? [];
         ViewBag.Examinations = await db.ExaminationNotes.AsNoTracking()
             .Include(n => n.Appointment).ThenInclude(a => a!.Veterinarian)
             .Include(n => n.Appointment).ThenInclude(a => a!.Service)

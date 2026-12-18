@@ -7,7 +7,7 @@
 <div class="pet-gallery">
     @foreach (var record in Model)
     {
-        var status = Vaccination.GetDoseStatus(record.NextDoseDate, today);
+        var status = VetCare.Services.VaccinationService.GetDoseStatus(record.NextDoseDate, today);
         <article>
             <partial name="_DoseStatus" model="status" />
             <h3 class="mt-3">@record.VaccineName</h3>

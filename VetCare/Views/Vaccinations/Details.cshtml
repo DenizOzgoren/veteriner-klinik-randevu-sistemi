@@ -1,7 +1,7 @@
 @model Vaccination
 @{
     ViewData["Title"] = Model.VaccineName;
-    var status = Vaccination.GetDoseStatus(Model.NextDoseDate, DateOnly.FromDateTime(DateTime.Today));
+    var status = VetCare.Services.VaccinationService.GetDoseStatus(Model.NextDoseDate, DateOnly.FromDateTime(DateTime.Today));
 }
 <header>
     <h1>@Model.VaccineName</h1>

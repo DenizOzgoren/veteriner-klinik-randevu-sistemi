@@ -4,17 +4,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
+using VetCare.Services;
 
 namespace VetCare.Controllers;
 
 [Authorize(Roles = "Üye")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class VaccinationsController(ApplicationDbContext db, UserManager<IdentityUser> users) : Controller
+public class VaccinationsController(ApplicationDbContext db, UserManager<IdentityUser> users,
+    VaccinationService vaccines) : Controller
 {
-    private string? OwnerId => users.GetUserId(User);
+    private string OwnerId => users.GetUserId(User) ?? string.Empty;
     private IQueryable<Pet> MyPets => db.Pets.Where(p => p.OwnerId == OwnerId);
-    private IQueryable<Vaccination> MyRecords => db.Vaccinations.Where(v => v.Pet!.OwnerId == OwnerId);
+    private IQueryable<Vaccination> MyRecords => vaccines.Owned(OwnerId);
 
     private async Task<List<Pet>> LoadPets()
     {
@@ -27,20 +29,9 @@ public class VaccinationsController(ApplicationDbContext db, UserManager<Identit
     public async Task<IActionResult> Index(int? petId, DoseStatus? status)
     {
         if (!ModelState.IsValid) return BadRequest();
-        var pets = await LoadPets();
-        IQueryable<Vaccination> query = MyRecords.AsNoTracking().Include(v => v.Pet);
-        if (petId.HasValue)
-        {
-            if (!pets.Any(p => p.Id == petId)) return NotFound();
-            query = query.Where(v => v.PetId == petId);
-        }
-
-        var records = await query.OrderByDescending(v => v.VaccinationDate).ThenByDescending(v => v.Id).ToListAsync();
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        if (status.HasValue)
-            records = records.Where(v => Vaccination.GetDoseStatus(v.NextDoseDate, today) == status)
-                .OrderBy(v => v.NextDoseDate).ToList();
-
+        var records = await vaccines.HistoryAsync(OwnerId, petId, status);
+        if (records == null) return NotFound();
+        await LoadPets();
         ViewBag.PetId = petId;
         ViewBag.Status = status;
         return View(records);

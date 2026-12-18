@@ -30,13 +30,6 @@ public class Vaccination : IValidatableObject
     [Display(Name = "Açıklama")]
     public string? Notes { get; set; }
 
-    public static DoseStatus GetDoseStatus(DateOnly? nextDose, DateOnly today)
-    {
-        if (nextDose is null) return DoseStatus.NoNextDose;
-        if (nextDose < today) return DoseStatus.Overdue;
-        return nextDose <= today.AddDays(30) ? DoseStatus.Upcoming : DoseStatus.Later;
-    }
-
     public IEnumerable<ValidationResult> Validate(
         ValidationContext validationContext)
     {

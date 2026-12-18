@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using VetCare.Contracts;
 using VetCare.Data;
 using VetCare.Models;
 using VetCare.ViewModels;
@@ -17,6 +18,25 @@ public class AppointmentService(ApplicationDbContext db)
     public IQueryable<Veterinarian> Providers(Service service) =>
         db.Veterinarians.AsNoTracking().Where(v => v.IsActive && v.ClinicId == service.ClinicId &&
             db.VeterinarianServices.Any(link => link.VeterinarianId == v.Id && link.ServiceId == service.Id));
+
+    public static IQueryable<VeterinarianDto> DirectoryQuery(IQueryable<Veterinarian> query) =>
+        query.OrderBy(v => v.FullName).ThenBy(v => v.Id)
+            .Select(v => new VeterinarianDto(v.Id, v.FullName, v.Specialties, v.ClinicId, v.Clinic!.Name));
+
+    public async Task<List<AvailabilityDto>> AvailableProvidersAsync(Service service, DateOnly date,
+        int? veterinarianId, int? petId, CancellationToken ct)
+    {
+        var query = Providers(service);
+        if (veterinarianId.HasValue) query = query.Where(v => v.Id == veterinarianId);
+        var vets = await AppointmentService.DirectoryQuery(query).ToListAsync(ct);
+        var available = new List<AvailabilityDto>();
+        foreach (var vet in vets)
+        {
+            var times = await AvailableTimes(service, vet.Id, date, petId);
+            if (times.Count > 0) available.Add(new(vet, date, times));
+        }
+        return available;
+    }
 
     public IQueryable<Appointment> Editable(string ownerId)
     {

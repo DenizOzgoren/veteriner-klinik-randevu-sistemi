@@ -22,10 +22,6 @@ public class VetCareApiController(ApplicationDbContext db, UserManager<IdentityU
 {
     private string? UserId => users.GetUserId(User);
 
-    private static IQueryable<VeterinarianDto> DirectoryQuery(IQueryable<Veterinarian> query) =>
-        query.OrderBy(v => v.FullName).ThenBy(v => v.Id)
-            .Select(v => new VeterinarianDto(v.Id, v.FullName, v.Specialties, v.ClinicId, v.Clinic!.Name));
-
     [HttpGet("veterinarians")]
     public async Task<ActionResult<List<VeterinarianDto>>> Veterinarians(
         [FromQuery, Range(1, int.MaxValue)] int? clinicId,
@@ -40,7 +36,7 @@ public class VetCareApiController(ApplicationDbContext db, UserManager<IdentityU
             query = bookings.Providers(service);
         }
         if (clinicId.HasValue) query = query.Where(v => v.ClinicId == clinicId);
-        var vets = await DirectoryQuery(query).ToListAsync(ct);
+        var vets = await AppointmentService.DirectoryQuery(query).ToListAsync(ct);
         if (string.IsNullOrWhiteSpace(q)) return vets;
 
         // SQLite Türkçe harflerde büyük/küçük harf eşlemesini tam desteklemiyor.
@@ -65,16 +61,7 @@ public class VetCareApiController(ApplicationDbContext db, UserManager<IdentityU
 
         var service = await bookings.ActiveServices.SingleOrDefaultAsync(s => s.Id == serviceId, ct);
         if (service == null) return NotFound();
-        var query = bookings.Providers(service);
-        if (veterinarianId.HasValue) query = query.Where(v => v.Id == veterinarianId);
-        var vets = await DirectoryQuery(query).ToListAsync(ct);
-        var available = new List<AvailabilityDto>();
-        foreach (var vet in vets)
-        {
-            var times = await bookings.AvailableTimes(service, vet.Id, date, petId);
-            if (times.Count > 0) available.Add(new(vet, date, times));
-        }
-        return available;
+        return await bookings.AvailableProvidersAsync(service, date, veterinarianId, petId, ct);
     }
 
     [Authorize(Roles = "Üye")]
